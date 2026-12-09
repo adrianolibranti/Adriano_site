@@ -338,7 +338,7 @@ body.is-scrolled .site-header::before { opacity: 1; }
   transform:
     translate3d(calc(-50% - var(--mx, 0) * 20px), 0, 0)
     scale(calc(1 + var(--p, 0) * 0.16));
-  filter: grayscale(1) brightness(0.5) contrast(1.15) drop-shadow(0 0 2.5rem rgba(0, 0, 0, 0.7));
+  filter: grayscale(1) brightness(0.72) contrast(1.15) drop-shadow(0 0 2.5rem rgba(0, 0, 0, 0.7));
   transition: opacity 1.4s ease 0.5s, translate 1.8s var(--ease) 0.4s;
   pointer-events: none;
   user-select: none;
