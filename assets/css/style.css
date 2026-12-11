@@ -391,7 +391,7 @@ body.is-loading .hero__info { opacity: 0; translate: 0 1.25rem; }
 
 /* Chi sono: foto a sinistra, scheda a destra */
 .about {
-  padding: clamp(2.5rem, 4vw, 4rem) var(--side-padding) var(--section-padding);
+  padding: clamp(2.5rem, 4vw, 4rem) var(--side-padding) clamp(2.5rem, 5vw, 4.5rem);
   scroll-margin-top: 5rem;
 }
 .about__grid {
@@ -481,7 +481,8 @@ body.is-loading .hero__info { opacity: 0; translate: 0 1.25rem; }
 .about__details p { margin: 0; }
 
 .work {
-  padding: var(--section-padding) var(--side-padding);
+  padding: clamp(1.5rem, 3vw, 2.5rem) var(--side-padding) var(--section-padding);
+  scroll-margin-top: 5rem;
 }
 
 .work__grid {
