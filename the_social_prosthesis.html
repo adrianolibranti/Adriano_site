@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="preload" href="fonts/anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/courier-prime-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=89">
+  <link rel="stylesheet" href="assets/css/style.css?v=91">
 </head>
 <body id="top">
   <div class="cursor" id="cursor" aria-hidden="true">
@@ -56,7 +56,7 @@
         </div>
       </div>
 
-      <div class="project-hero__cover reveal" aria-hidden="true" style="background-image: url('assets/img/progetti/the-social-prosthesis/galleria/cover.jpg')"></div>
+      <div class="project-hero__cover reveal" aria-hidden="true" style="background-image: url('assets/img/progetti/the-social-prosthesis/galleria/cover-still-02.jpg')"></div>
     </section>
 
     <div class="project-body">
@@ -80,16 +80,16 @@
         <span class="project-video__play" aria-hidden="true">&#9654;</span>
       </button>
 
-      <div class="project-gallery reveal">
-        <div class="project-gallery__item" aria-hidden="true" style="background-image: url('assets/img/progetti/the-social-prosthesis/galleria/1_1.gif')"></div>
-        <div class="project-gallery__item" aria-hidden="true" style="background-image: url('assets/img/progetti/the-social-prosthesis/galleria/2.gif')"></div>
-        <div class="project-gallery__item" aria-hidden="true" style="background-image: url('assets/img/progetti/the-social-prosthesis/galleria/still-01.jpg')"></div>
-        <div class="project-gallery__item" aria-hidden="true" style="background-image: url('assets/img/progetti/the-social-prosthesis/galleria/still-02.jpg')"></div>
-        <div class="project-gallery__item" aria-hidden="true" style="background-image: url('assets/img/progetti/the-social-prosthesis/galleria/still-03.jpg')"></div>
-        <div class="project-gallery__item" aria-hidden="true" style="background-image: url('assets/img/progetti/the-social-prosthesis/galleria/still-04.jpg')"></div>
-        <div class="project-gallery__item" aria-hidden="true" style="background-image: url('assets/img/progetti/the-social-prosthesis/galleria/still-05.jpg')"></div>
-        <div class="project-gallery__item" aria-hidden="true" style="background-image: url('assets/img/progetti/the-social-prosthesis/galleria/still-06.jpg')"></div>
-        <div class="project-gallery__item project-gallery__item--wide" aria-hidden="true" style="background-image: url('assets/img/progetti/the-social-prosthesis/galleria/anteprima.gif')"></div>
+      <div class="mosaic mosaic--project" id="galleryStrip">
+        <figure class="mosaic__tile mosaic__tile--big reveal"><img src="assets/img/progetti/the-social-prosthesis/galleria/anteprima.gif" alt="" class="gallery-strip__img" loading="lazy"></figure>
+        <figure class="mosaic__tile reveal"><img src="assets/img/progetti/the-social-prosthesis/galleria/1_1.gif" alt="" class="gallery-strip__img gallery-strip__img--letterbox" style="--frame: 0.83" loading="lazy"></figure>
+        <figure class="mosaic__tile reveal"><img src="assets/img/progetti/the-social-prosthesis/galleria/2.gif" alt="" class="gallery-strip__img gallery-strip__img--letterbox" style="--frame: 0.83" loading="lazy"></figure>
+        <figure class="mosaic__tile reveal"><img src="assets/img/progetti/the-social-prosthesis/galleria/still-01.jpg" alt="" class="gallery-strip__img" loading="lazy"></figure>
+        <figure class="mosaic__tile reveal"><img src="assets/img/progetti/the-social-prosthesis/galleria/still-02.jpg" alt="" class="gallery-strip__img gallery-strip__img--letterbox" style="--frame: 0.75" loading="lazy"></figure>
+        <figure class="mosaic__tile reveal"><img src="assets/img/progetti/the-social-prosthesis/galleria/still-03.jpg" alt="" class="gallery-strip__img" loading="lazy"></figure>
+        <figure class="mosaic__tile reveal"><img src="assets/img/progetti/the-social-prosthesis/galleria/still-04.jpg" alt="" class="gallery-strip__img" loading="lazy"></figure>
+        <figure class="mosaic__tile reveal"><img src="assets/img/progetti/the-social-prosthesis/galleria/still-05.jpg" alt="" class="gallery-strip__img gallery-strip__img--letterbox" style="--frame: 0.75" loading="lazy"></figure>
+        <figure class="mosaic__tile reveal"><img src="assets/img/progetti/the-social-prosthesis/galleria/still-06.jpg" alt="" class="gallery-strip__img gallery-strip__img--letterbox" style="--frame: 0.75" loading="lazy"></figure>
       </div>
 
       <p class="project-body__text reveal">
@@ -116,6 +116,13 @@
     <a href="the-floor-is-lava.html" class="project-next reveal">
       <span class="project-next__title">The Floor is Lava</span>
     </a>
+
+    <div class="lightbox" id="lightbox" aria-hidden="true">
+      <button type="button" class="lightbox__close" id="lightboxClose" aria-label="Chiudi">✕</button>
+      <button type="button" class="lightbox__nav lightbox__nav--prev" id="lightboxPrev" aria-label="Foto precedente">‹</button>
+      <img src="" alt="" class="lightbox__img" id="lightboxImg">
+      <button type="button" class="lightbox__nav lightbox__nav--next" id="lightboxNext" aria-label="Foto successiva">›</button>
+    </div>
 
   </main>
 

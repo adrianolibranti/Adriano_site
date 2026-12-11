@@ -714,6 +714,15 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   transform: scale(1.05);
 }
 .mosaic:hover .mosaic__tile.is-visible:not(:hover) { opacity: 0.5; }
+/* Fotogrammi con bande nere nel file: le bande restano fuori dal riquadro.
+   --frame è la parte d'altezza occupata dall'immagine vera (es. 0.75 = 75%). */
+.gallery-strip__img--letterbox {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: calc(100% / var(--frame, 1));
+  translate: 0 -50%;
+}
 
 .lightbox {
   position: fixed;
@@ -1258,23 +1267,13 @@ video.project-video {
   outline-offset: 4px;
 }
 
-.project-gallery {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem;
+/* Gallery dei progetti: stesso mosaico della home, dentro la colonna del progetto */
+.project-body { container-type: inline-size; }
+.mosaic--project {
+  margin: 0;
+  padding: 0;
+  grid-auto-rows: calc((100cqw - 3 * var(--gap)) / 4 * 0.58);
 }
-.project-gallery__item {
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius);
-  background-size: cover;
-  background-position: center;
-}
-.project-gallery__item--wide { grid-column: 1 / -1; }
-.project-gallery__item:nth-child(5n+1) { background-image: linear-gradient(160deg, #1a1712, #23201c 65%); }
-.project-gallery__item:nth-child(5n+2) { background-image: linear-gradient(160deg, #131313, #1a1a1c 60%); }
-.project-gallery__item:nth-child(5n+3) { background-image: linear-gradient(160deg, #17130e, #201c16 60%); }
-.project-gallery__item:nth-child(5n+4) { background-image: linear-gradient(160deg, #1c1712, #241e17 60%); }
-.project-gallery__item:nth-child(5n+5) { background-image: linear-gradient(160deg, #141414, #1e1e1e 60%); }
 
 .project-document {
   display: flex;
@@ -1433,7 +1432,7 @@ video.project-video {
   .contact__cards { grid-template-columns: 1fr; }
 
   .project-hero__cover { aspect-ratio: 16 / 10; }
-  .project-gallery { grid-template-columns: 1fr; }
+  .mosaic--project { grid-auto-rows: calc((100cqw - var(--gap)) / 2 * 0.66); }
   .project-document { padding: 1.25rem; gap: 1rem; }
 }
 
