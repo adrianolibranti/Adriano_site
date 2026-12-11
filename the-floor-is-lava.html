@@ -6,10 +6,9 @@
   <title>The Floor is Lava | Adriano Libranti</title>
   <meta name="description" content="Adriano Libranti — The Floor is Lava: progetto video personale.">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=83">
+  <link rel="preload" href="fonts/anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/courier-prime-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css?v=86">
 </head>
 <body id="top">
   <div class="cursor" id="cursor" aria-hidden="true">
@@ -65,15 +64,17 @@
         Una cinematica realizzata sul vulcano Etna che vede come protagonista una Bmw 230i Msport. Guarda il video completo qui sotto.
       </p>
 
-      <iframe
-        class="project-video reveal"
-        src="https://www.youtube.com/embed/Ughm8VneiZ0?si=8DiFYLPiG5D7NtKJ"
-        title="The Floor is Lava — video completo"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
-        loading="lazy"
-      ></iframe>
+      <button
+        type="button"
+        class="project-video project-video--facade reveal"
+        data-youtube-id="Ughm8VneiZ0"
+        data-title="The Floor is Lava — video completo"
+        aria-label="Riproduci il video The Floor is Lava (viene caricato da YouTube)"
+        style="background-image: url('assets/img/progetti/the-floor-is-lava/video-anteprima.jpg')"
+      >
+        <span class="project-video__play" aria-hidden="true">&#9654;</span>
+        <span class="project-video__notice">Cliccando play il video viene caricato da YouTube.</span>
+      </button>
 
     </div>
 
@@ -107,9 +108,10 @@
 
     <div class="contact__meta">
       <span>© <span id="year"></span> Adriano Libranti | Creative Strategist</span>
+      <a href="privacy.html" class="contact__privacy">Privacy</a>
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=40"></script>
+  <script src="assets/js/main.js?v=41"></script>
 </body>
 </html>

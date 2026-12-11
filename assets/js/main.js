@@ -385,6 +385,23 @@ function initLogosCarousel() {
   });
 }
 
+// Video YouTube: si carica (da youtube-nocookie.com) solo quando il visitatore clicca play
+function initVideoFacades() {
+  document.querySelectorAll(".project-video--facade[data-youtube-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const iframe = document.createElement("iframe");
+      iframe.className = "project-video reveal is-visible";
+      iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(btn.dataset.youtubeId) + "?autoplay=1&rel=0";
+      iframe.title = btn.dataset.title || "Video";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      iframe.allowFullscreen = true;
+      btn.replaceWith(iframe);
+      iframe.focus();
+    });
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initPreloader();
   initCustomCursor();
@@ -397,4 +414,5 @@ document.addEventListener("DOMContentLoaded", () => {
   initHeroDepth();
   initQuoteParallax();
   initLogosCarousel();
+  initVideoFacades();
 });
