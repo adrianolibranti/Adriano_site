@@ -1,3 +1,6 @@
+// Telefoni e tablet: niente animazioni legate allo scroll
+const isTouchOrSmall = window.matchMedia("(max-width: 860px), (pointer: coarse)").matches;
+
 function initPreloader() {
   const preloader = document.getElementById("preloader");
   const countEl = document.getElementById("preloaderCount");
@@ -27,7 +30,7 @@ function initPreloader() {
 
 function initHeroDepth() {
   const stage = document.querySelector(".hero__stage");
-  if (!stage) return;
+  if (!stage || isTouchOrSmall) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   let ticking = false;
@@ -56,7 +59,7 @@ function initHeroDepth() {
 
 function initQuoteParallax() {
   const img = document.getElementById("quoteBg");
-  if (!img) return;
+  if (!img || isTouchOrSmall) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const section = img.closest(".quote");
@@ -193,7 +196,7 @@ function initScrollReveal() {
   const items = document.querySelectorAll(".reveal");
   if (!items.length) return;
 
-  if (!("IntersectionObserver" in window)) {
+  if (isTouchOrSmall || !("IntersectionObserver" in window)) {
     items.forEach((el) => el.classList.add("is-visible"));
     return;
   }
