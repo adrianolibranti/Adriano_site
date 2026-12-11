@@ -3,8 +3,7 @@ const isTouchOrSmall = window.matchMedia("(max-width: 860px), (pointer: coarse)"
 
 function initPreloader() {
   const preloader = document.getElementById("preloader");
-  const countEl = document.getElementById("preloaderCount");
-  if (!preloader || !countEl) return;
+  if (!preloader) return;
 
   document.body.classList.add("is-loading");
 
@@ -13,7 +12,6 @@ function initPreloader() {
 
   function tick(now) {
     const progress = Math.min((now - start) / duration, 1);
-    countEl.textContent = Math.round(progress * 100);
     preloader.style.setProperty("--progress", progress);
 
     if (progress < 1) {
@@ -343,6 +341,50 @@ function initGalleryLightbox() {
   });
 }
 
+// Carosello loghi: scorre da solo solo quando i loghi non entrano nella larghezza
+function initLogosCarousel() {
+  const carousel = document.querySelector(".logos-carousel");
+  if (!carousel) return;
+  const track = carousel.querySelector(".logos-carousel__track");
+  const group = track && track.querySelector(".logos-carousel__group");
+  if (!group) return;
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const SPEED = 40; // pixel al secondo
+  let clone = null;
+  let lastWidth = 0;
+
+  function update() {
+    lastWidth = carousel.clientWidth;
+    carousel.classList.add("logos-carousel--static");
+    carousel.classList.remove("logos-carousel--wrap");
+    if (clone) { clone.remove(); clone = null; }
+
+    if (group.scrollWidth <= carousel.clientWidth) return;
+    if (reduceMotion) { carousel.classList.add("logos-carousel--wrap"); return; }
+
+    clone = group.cloneNode(true);
+    clone.setAttribute("aria-hidden", "true");
+    track.appendChild(clone);
+    track.style.animationDuration = `${(group.scrollWidth / SPEED).toFixed(1)}s`;
+    carousel.classList.remove("logos-carousel--static");
+  }
+
+  let timer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (carousel.clientWidth !== lastWidth) update();
+    }, 150);
+  });
+
+  update();
+  // ricalcola quando i loghi hanno finito di caricare
+  group.querySelectorAll("img").forEach((img) => {
+    if (!img.complete) img.addEventListener("load", update, { once: true });
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initPreloader();
   initCustomCursor();
@@ -354,4 +396,5 @@ document.addEventListener("DOMContentLoaded", () => {
   initGalleryLightbox();
   initHeroDepth();
   initQuoteParallax();
+  initLogosCarousel();
 });

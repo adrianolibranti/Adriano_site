@@ -10,14 +10,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/img/home/hero-figure.webp?v=2" type="image/webp">
-  <link rel="stylesheet" href="assets/css/style.css?v=72">
+  <link rel="stylesheet" href="assets/css/style.css?v=83">
 </head>
 <body id="top" class="home">
   <div class="preloader" id="preloader" aria-hidden="true">
     <div class="preloader__panel preloader__panel--top"></div>
     <div class="preloader__panel preloader__panel--bottom"></div>
     <div class="preloader__center">
-      <span class="preloader__count" id="preloaderCount">0</span>
+      <span class="preloader__bar"></span>
     </div>
   </div>
 
@@ -58,9 +58,9 @@
       <div class="hero__info">
       
         <p class="hero__subtitle">
-          Sono Adriano Libranti.<br>
-          Laureato in Nuove Tecnologie dell’Arte.<br>
-          Ho studiato cinema, fotografia, scrittura strategica, social, web, UX e UI.
+          <span class="hero__line"><span>Sono Adriano Libranti.</span></span>
+          <span class="hero__line"><span>Laureato in Nuove Tecnologie dell’Arte.</span></span>
+          <span class="hero__line"><span>Ho studiato cinema, fotografia, scrittura strategica, social, web, UX e UI.</span></span>
         </p>
       </div>
     </section>
@@ -105,13 +105,13 @@
 
     <section class="work" id="lavori">
       <div class="work__grid">
-        <a href="lavori.html" class="work-card work-card--media reveal">
-          <img src="assets/img/home/gallery-02.jpg" alt="" class="work-card__img" loading="lazy">
+        <a href="lavori.html" class="work-card work-card--media">
+          <img src="assets/img/home/gallery-02.jpg" alt="" class="work-card__img">
           <span class="work-card__meta">Brand e comunicazione · Eventi</span>
           <span class="work-card__title">Lavori</span>
         </a>
-        <a href="progetti-personali.html" class="work-card work-card--media reveal">
-          <img src="assets/img/progetti/the-social-prosthesis/galleria/cover.jpg" alt="" class="work-card__img" loading="lazy">
+        <a href="progetti-personali.html" class="work-card work-card--media">
+          <img src="assets/img/progetti/the-social-prosthesis/galleria/cover.jpg" alt="" class="work-card__img">
           <span class="work-card__meta">Film · Sceneggiatura · Grafica</span>
           <span class="work-card__title">Progetti personali</span>
         </a>
@@ -219,6 +219,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=34"></script>
+  <script src="assets/js/main.js?v=40"></script>
 </body>
 </html>
