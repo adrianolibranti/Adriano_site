@@ -49,17 +49,9 @@ function initHeroDepth() {
 
   if (window.matchMedia("(pointer: coarse)").matches) return;
 
-  // al massimo un aggiornamento per fotogramma
-  let mx = 0;
-  let mxQueued = false;
   stage.addEventListener("mousemove", (e) => {
-    mx = (e.clientX / window.innerWidth - 0.5) * 2;
-    if (mxQueued) return;
-    mxQueued = true;
-    requestAnimationFrame(() => {
-      stage.style.setProperty("--mx", mx.toFixed(3));
-      mxQueued = false;
-    });
+    const x = (e.clientX / window.innerWidth - 0.5) * 2;
+    stage.style.setProperty("--mx", x.toFixed(3));
   });
 }
 
@@ -98,7 +90,7 @@ function initCustomCursor() {
   if (window.matchMedia("(pointer: coarse)").matches) return;
 
   window.addEventListener("mousemove", (e) => {
-    caret.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+    caret.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
   });
 
   function isOverText(range, x, y) {
@@ -169,22 +161,11 @@ function initCursorTrail() {
 
   const cursor = document.getElementById("cursor");
   const GRID_SIZE = 42;
+  const LIFETIME = 700;
 
   document.documentElement.style.setProperty("--grid-trail-size", `${GRID_SIZE}px`);
 
   let lastKey = null;
-
-  // Quadratini creati una volta sola e riusati a giro, invece di crearli e cancellarli a ogni passo
-  const pool = [];
-  for (let i = 0; i < 32; i++) {
-    const cell = document.createElement("span");
-    cell.className = "cursor-trail-cell";
-    cell.setAttribute("aria-hidden", "true");
-    cell.style.opacity = "0";
-    document.body.appendChild(cell);
-    pool.push(cell);
-  }
-  let next = 0;
 
   window.addEventListener("mousemove", (e) => {
     if (cursor && cursor.classList.contains("is-text-hovering")) return;
@@ -195,17 +176,17 @@ function initCursorTrail() {
     if (key === lastKey) return;
     lastKey = key;
 
-    const cell = pool[next];
-    next = (next + 1) % pool.length;
-    cell.style.transition = "none";
-    cell.style.opacity = "1";
-    cell.style.transform = `translate3d(${cellX}px, ${cellY}px, 0) scale(1)`;
+    const cell = document.createElement("span");
+    cell.className = "cursor-trail-cell";
+    cell.style.transform = `translate(${cellX}px, ${cellY}px) scale(1)`;
+    document.body.appendChild(cell);
 
     void cell.offsetWidth;
 
-    cell.style.transition = "";
     cell.style.opacity = "0";
-    cell.style.transform = `translate3d(${cellX}px, ${cellY}px, 0) scale(0.7)`;
+    cell.style.transform = `translate(${cellX}px, ${cellY}px) scale(0.7)`;
+
+    setTimeout(() => cell.remove(), LIFETIME);
   });
 }
 
