@@ -9,10 +9,17 @@
   <link rel="preload" as="image" href="assets/img/home/hero-figure.webp?v=2" type="image/webp">
   <link rel="preload" href="fonts/anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/courier-prime-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=112">
-  <script>document.documentElement.classList.add("js-typing","js-text");setTimeout(function(){document.documentElement.classList.remove("js-typing","js-text")},4000);</script>
+  <link rel="stylesheet" href="assets/css/style.css?v=113">
 </head>
 <body id="top" class="home">
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader__panel preloader__panel--top"></div>
+    <div class="preloader__panel preloader__panel--bottom"></div>
+    <div class="preloader__center">
+      <span class="preloader__bar"></span>
+    </div>
+  </div>
+
   <div class="cursor" id="cursor" aria-hidden="true">
     <div class="cursor__caret" id="cursorCaret"></div>
   </div>
@@ -210,14 +217,11 @@
     </div>
 
     <div class="contact__meta">
-      <span class="contact__copy">
-        <span>© <span id="year"></span> Adriano Libranti | Creative Strategist</span>
-        <span>Tutti i diritti riservati</span>
-      </span>
+      <span>© <span id="year"></span> Adriano Libranti | Creative Strategist</span>
       <a href="privacy.html" class="contact__privacy">Privacy</a>
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=60"></script>
+  <script src="assets/js/main.js?v=61"></script>
 </body>
 </html>

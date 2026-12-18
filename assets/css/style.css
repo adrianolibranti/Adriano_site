@@ -64,6 +64,7 @@
   --radius: 10px;
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cut: cubic-bezier(0.76, 0, 0.24, 1);
   --duration: 0.6s;
 }
 
@@ -72,8 +73,8 @@
 html {
   scroll-behavior: smooth;
   background: var(--color-bg);
-  /* Spazio della barra di scorrimento sempre riservato: quando la lightbox
-     blocca lo scroll la pagina non cambia larghezza e non scatta */
+  /* Spazio della barra di scorrimento sempre riservato: quando il preloader o la
+     lightbox bloccano lo scroll la pagina non cambia larghezza e non scatta */
   scrollbar-gutter: stable;
 }
 
@@ -87,6 +88,8 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
+
+body.is-loading { overflow: hidden; height: 100vh; }
 
 body.is-lightbox-open { overflow: hidden; }
 
@@ -139,9 +142,56 @@ section { position: relative; }
   transform: translateY(0);
 }
 
-.cursor {
+/* Preloader: due bande nere che si aprono come un letterbox */
+.preloader {
   position: fixed;
   inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.preloader__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: var(--color-bg);
+  transition: transform 1.1s var(--ease-cut);
+}
+.preloader__panel--top { top: 0; }
+.preloader__panel--bottom { bottom: 0; }
+.preloader__center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: opacity 0.35s ease;
+}
+/* Linea di caricamento al centro: si riempie e poi svanisce sul posto */
+.preloader__bar {
+  position: relative;
+  width: clamp(6rem, 14vw, 9rem);
+  height: 1px;
+  background: var(--color-line);
+}
+.preloader__bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
+.preloader.is-done { pointer-events: none; }
+.preloader.is-done .preloader__center { opacity: 0; }
+.preloader.is-done .preloader__panel--top { transform: translateY(-101%); }
+.preloader.is-done .preloader__panel--bottom { transform: translateY(101%); }
+
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
   z-index: 150;
   pointer-events: none;
   mix-blend-mode: difference;
@@ -165,9 +215,6 @@ section { position: relative; }
 
 .cursor__caret {
   position: fixed;
-  top: 0;
-  left: 0;
-  /* su un livello proprio: muovendosi non lascia strascichi (Safari) */
   will-change: transform;
   width: calc(var(--caret-size, 48px) * 0.22);
   height: calc(var(--caret-size, 48px) * 1.15);
@@ -295,7 +342,7 @@ body.is-scrolled .site-header::before { opacity: 1; }
   background: radial-gradient(closest-side, rgba(232, 106, 51, 0.2), rgba(232, 106, 51, 0.07) 55%, transparent 100%);
   pointer-events: none;
 }
-/* Un velo di rumore fisso sulla sfumatura: rompe le righine (banding) che Safari mostra nei gradienti scuri */
+/* Velo di rumore fisso sulla sfumatura: rompe le righine (banding) che Safari mostra nei gradienti scuri */
 .hero__glow::after {
   content: "";
   position: absolute;
@@ -328,6 +375,7 @@ body.is-scrolled .site-header::before { opacity: 1; }
 }
 .hero__word-inner {
   display: inline-block;
+  transition: transform 1.7s var(--ease) 0.2s, opacity 1.2s ease 0.2s;
 }
 
 .hero__figure {
@@ -364,37 +412,7 @@ body.is-scrolled .site-header::before { opacity: 1; }
 }
 .hero__line { display: block; }
 
-/* Apertura: "STORIE" viene battuta lettera per lettera dietro la figura, con il cursore crema.
-   La parola resta nascosta dal primo disegno finché lo script non la scrive. */
-.js-typing .hero__word-inner { clip-path: inset(-20% 100% -20% 0); }
-/* Il cursore di testo del browser solo sulle lettere (lo decide lo script), non nello spazio intorno */
-.hero__title,
-.hero__word-inner { cursor: default; }
-/* Cursore su STORIE (apertura e mouse): poco più spesso di quello su "Adriano Libranti", alto poco
-   meno delle lettere, dentro la scritta, quindi passa dietro la foto */
-.hero__type-caret {
-  position: absolute;
-  top: 50%;
-  width: calc(var(--caret-size, 48px) * 0.27);
-  height: 0.72em;
-  margin-top: -0.36em;
-  background: var(--color-accent);
-  border-radius: 1px;
-  mix-blend-mode: difference;
-  pointer-events: none;
-}
-.hero__hover-caret { will-change: transform; }
-.hero__type-caret.is-blink { animation: typeBlink 0.5s steps(1) infinite; }
-.hero__hover-caret {
-  top: 0;
-  left: 0;
-  margin-left: calc(var(--caret-size, 48px) * -0.135);
-  opacity: 0;
-  transition: opacity 0.25s var(--ease);
-}
-.hero__hover-caret.is-on { opacity: 1; }
-.cursor.is-on-hero .cursor__caret { opacity: 0; }
-@keyframes typeBlink { 50% { opacity: 0; } }
+body.is-loading .hero__word-inner { opacity: 0; transform: translateY(10%) scale(1.08); }
 
 /* Il testo animato risale dentro l'hero, alla stessa altezza del sottotitolo */
 .scroll-text {
@@ -414,10 +432,6 @@ body.is-scrolled .site-header::before { opacity: 1; }
   max-width: 30ch;
   text-align: right;
   color: var(--color-accent);
-}
-/* Finché lo script non ha diviso il testo in lettere resta nascosto: niente lampo all'apertura */
-@media (min-width: 861px) {
-  .js-text .scroll-text__text:not(.is-split) { visibility: hidden; }
 }
 .scroll-text__char {
   visibility: hidden;
@@ -887,8 +901,6 @@ body.is-scrolled .site-header::before { opacity: 1; }
   font-size: 0.75rem;
   color: var(--color-text-dim);
 }
-.contact__copy,
-.legal__footer { display: flex; flex-direction: column; gap: 0.25rem; }
 
 .contact__privacy {
   font-family: var(--font-display);
@@ -1465,7 +1477,7 @@ video.project-video {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal, .work-card, .work-card__img, .cursor__caret, .project-card,
+  .reveal, .preloader__panel, .preloader__center, .work-card, .work-card__img, .cursor__caret, .project-card,
   .logos-carousel__track, .grain, .gallery-strip__img, .about__photo img,
   .hero__word-inner, .hero__figure, .project-strip__preview, .project-next__title {
     animation: none !important;
