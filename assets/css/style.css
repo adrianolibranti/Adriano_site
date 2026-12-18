@@ -110,6 +110,16 @@ em { font-style: italic; color: var(--color-accent); }
 
 img { max-width: 100%; display: block; }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 section { position: relative; }
 
 .link-arrow {
@@ -350,6 +360,24 @@ body.is-scrolled .site-header::before { opacity: 1; }
     scale(calc(1 + var(--p, 0) * 0.05));
   will-change: transform;
 }
+/* Cursore a I su STORIE: come quello dei titoli, ma dentro la scritta (sotto la foto) */
+.hero__caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--caret-size, 48px) * 0.22);
+  height: calc(var(--caret-size, 48px) * 1.15);
+  margin: calc(var(--caret-size, 48px) * -0.575) 0 0 calc(var(--caret-size, 48px) * -0.11);
+  background: var(--color-accent);
+  border-radius: 1px;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease);
+  will-change: transform;
+}
+.hero__caret.is-on { opacity: 1; }
+
 .hero__word-inner {
   display: inline-block;
   transition: transform 1.7s var(--ease) 0.2s, opacity 1.2s ease 0.2s;
@@ -868,12 +896,16 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   border-color: var(--color-accent);
   background-color: rgba(232, 106, 51, 0.08);
 }
-.contact-card__label {
-  font-size: 0.6rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+/* Icone dei contatti: tratto sottile, tutte sullo stesso stile */
+.contact-card__icon {
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
   color: var(--color-text-dim);
+  transition: color var(--duration) var(--ease);
 }
+.contact-card__icon svg { display: block; width: 100%; height: 100%; }
+.contact-card:hover .contact-card__icon { color: var(--color-accent); }
 .contact-card__value {
   font-size: 0.85rem;
   letter-spacing: 0.04em;

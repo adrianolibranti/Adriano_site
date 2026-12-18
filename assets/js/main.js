@@ -153,6 +153,118 @@ function initCustomCursor() {
       cursor.classList.remove("is-text-hovering");
     });
   });
+
+  initHeroCaret(cursor);
+}
+
+// STORIE: lo stesso cursore a I di "Parliamo del tuo prossimo progetto",
+// ma dentro la scritta, così passa sotto la foto e non esce dalle lettere
+function initHeroCaret(cursor) {
+  const word = document.querySelector(".hero__word");
+  const inner = document.querySelector(".hero__word-inner");
+  const figure = document.querySelector(".hero__figure");
+  const sizeRef = document.querySelector(".contact__title");
+  if (!word || !inner) return;
+
+  const heroCaret = document.createElement("span");
+  heroCaret.className = "hero__caret";
+  heroCaret.setAttribute("aria-hidden", "true");
+  word.appendChild(heroCaret);
+
+  function setSize() {
+    const size = sizeRef ? parseFloat(getComputedStyle(sizeRef).fontSize) : 0;
+    heroCaret.style.setProperty("--caret-size", `${size || 48}px`);
+  }
+  // Altezza vera delle lettere (dalla cima alla base), misurata sul font
+  const range = document.createRange();
+  range.selectNodeContents(inner);
+  let glyph = null;
+  function measure() {
+    const cs = getComputedStyle(inner);
+    const ctx = document.createElement("canvas").getContext("2d");
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = ctx.measureText(inner.textContent.toUpperCase());
+    if (!m.fontBoundingBoxAscent) { glyph = null; return; }
+    glyph = { font: m.fontBoundingBoxAscent, top: m.actualBoundingBoxAscent, bottom: m.actualBoundingBoxDescent };
+  }
+  function lettersRect() {
+    const box = inner.getBoundingClientRect();
+    if (!glyph) return box;
+    const scale = box.width / inner.offsetWidth || 1;
+    const baseline = range.getBoundingClientRect().top + glyph.font * scale;
+    return { left: box.left, right: box.right, top: baseline - glyph.top * scale, bottom: baseline + glyph.bottom * scale };
+  }
+  function setAll() { setSize(); measure(); }
+  setAll();
+  if (document.fonts) document.fonts.ready.then(setAll);
+  window.addEventListener("resize", setAll);
+
+  // Trasparenza della foto: sulle parti piene della foto si vede il cursore normale
+  let alpha = null;
+  function loadAlpha() {
+    if (!figure || !figure.naturalWidth) return;
+    try {
+      const w = 240;
+      const h = Math.round((figure.naturalHeight / figure.naturalWidth) * w);
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(figure, 0, 0, w, h);
+      alpha = { w, h, data: ctx.getImageData(0, 0, w, h).data };
+    } catch (err) {
+      alpha = null;
+    }
+  }
+  if (figure) {
+    if (figure.complete) loadAlpha();
+    else figure.addEventListener("load", loadAlpha, { once: true });
+  }
+  function overFigure(x, y) {
+    if (!alpha) return false;
+    const r = figure.getBoundingClientRect();
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return false;
+    const px = Math.floor(((x - r.left) / r.width) * alpha.w);
+    const py = Math.floor(((y - r.top) / r.height) * alpha.h);
+    return alpha.data[(py * alpha.w + px) * 4 + 3] > 40;
+  }
+
+  let x = -1;
+  let y = -1;
+  let queued = false;
+
+  function update() {
+    queued = false;
+    const rect = lettersRect();
+    const inside = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+    const onPhoto = inside && overFigure(x, y);
+
+    heroCaret.classList.toggle("is-on", inside);
+    if (cursor) cursor.classList.toggle("is-on-hero-text", inside && !onPhoto);
+    if (!inside) return;
+
+    const box = word.getBoundingClientRect();
+    const scale = box.width / word.offsetWidth || 1;
+    heroCaret.style.transform = `translate3d(${(x - box.left) / scale}px, ${(y - box.top) / scale}px, 0)`;
+  }
+
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  }
+
+  window.addEventListener("mousemove", (e) => {
+    x = e.clientX;
+    y = e.clientY;
+    queue();
+  });
+  window.addEventListener("scroll", queue, { passive: true });
+  document.documentElement.addEventListener("mouseleave", () => {
+    x = -1;
+    y = -1;
+    queue();
+  });
 }
 
 function initCursorTrail() {
@@ -168,7 +280,7 @@ function initCursorTrail() {
   let lastKey = null;
 
   window.addEventListener("mousemove", (e) => {
-    if (cursor && cursor.classList.contains("is-text-hovering")) return;
+    if (cursor && (cursor.classList.contains("is-text-hovering") || cursor.classList.contains("is-on-hero-text"))) return;
 
     const cellX = Math.floor(e.clientX / GRID_SIZE) * GRID_SIZE;
     const cellY = Math.floor(e.clientY / GRID_SIZE) * GRID_SIZE;
