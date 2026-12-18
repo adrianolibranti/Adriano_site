@@ -90,10 +90,17 @@ function initHeroDepth() {
 
   if (window.matchMedia("(pointer: coarse)").matches) return;
 
+  let mx = 0;
+  let mxQueued = false;
   stage.addEventListener("mousemove", (e) => {
-    const x = (e.clientX / window.innerWidth - 0.5) * 2;
-    stage.style.setProperty("--mx", x.toFixed(3));
-  });
+    mx = (e.clientX / window.innerWidth - 0.5) * 2;
+    if (mxQueued) return;
+    mxQueued = true;
+    requestAnimationFrame(() => {
+      stage.style.setProperty("--mx", mx.toFixed(3));
+      mxQueued = false;
+    });
+  }, { passive: true });
 }
 
 function initQuoteParallax() {
@@ -130,9 +137,13 @@ function initCustomCursor() {
 
   if (window.matchMedia("(pointer: coarse)").matches) return;
 
+  let lastX = -1;
+  let lastY = -1;
   window.addEventListener("mousemove", (e) => {
-    caret.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-  });
+    lastX = e.clientX;
+    lastY = e.clientY;
+    caret.style.transform = `translate3d(${lastX}px, ${lastY}px, 0)`;
+  }, { passive: true });
 
   // Su STORIE il cursore vive dentro la scritta, così passa dietro la foto;
   // sopra la foto resta solo il cursore normale del sito
@@ -145,6 +156,9 @@ function initCustomCursor() {
     heroCaret.className = "hero__type-caret hero__hover-caret";
     heroCaret.setAttribute("aria-hidden", "true");
     heroWord.appendChild(heroCaret);
+    const setSize = () => heroWord.style.setProperty("--caret-size", `${heroCaretSize()}px`);
+    setSize();
+    window.addEventListener("resize", setSize, { passive: true });
   }
 
   // Trasparenza della foto, in piccolo, per sapere se il mouse è sopra la figura o sullo sfondo
@@ -194,16 +208,12 @@ function initCustomCursor() {
     if (on) {
       const box = heroWord.getBoundingClientRect();
       const scale = box.width / heroWord.offsetWidth || 1;
-      heroWord.style.setProperty("--caret-size", `${heroCaretSize()}px`);
-      heroCaret.style.translate = `${(x - box.left) / scale}px ${(y - box.top) / scale}px`;
+      heroCaret.style.transform = `translate3d(${(x - box.left) / scale}px, ${(y - box.top) / scale}px, 0)`;
     }
     return x >= 0;
   }
 
   // Scorrendo la pagina la scritta si sposta sotto il mouse fermo: ricontrolla dove si trova
-  let lastX = -1;
-  let lastY = -1;
-  window.addEventListener("mousemove", (e) => { lastX = e.clientX; lastY = e.clientY; }, { passive: true });
   window.addEventListener("scroll", () => {
     if (!heroCaret || !cursor.classList.contains("is-on-hero")) return;
     const title = heroWord.closest('[data-cursor="text"]');
@@ -280,11 +290,22 @@ function initCursorTrail() {
 
   const cursor = document.getElementById("cursor");
   const GRID_SIZE = 42;
-  const LIFETIME = 700;
 
   document.documentElement.style.setProperty("--grid-trail-size", `${GRID_SIZE}px`);
 
   let lastKey = null;
+
+  // Quadratini creati una volta sola e riusati a giro
+  const pool = [];
+  for (let i = 0; i < 32; i++) {
+    const cell = document.createElement("span");
+    cell.className = "cursor-trail-cell";
+    cell.setAttribute("aria-hidden", "true");
+    cell.style.opacity = "0";
+    document.body.appendChild(cell);
+    pool.push(cell);
+  }
+  let next = 0;
 
   window.addEventListener("mousemove", (e) => {
     // niente quadratini quando si vede un cursore a I; intorno a STORIE e sulla foto sì
@@ -299,17 +320,17 @@ function initCursorTrail() {
     if (key === lastKey) return;
     lastKey = key;
 
-    const cell = document.createElement("span");
-    cell.className = "cursor-trail-cell";
-    cell.style.transform = `translate(${cellX}px, ${cellY}px) scale(1)`;
-    document.body.appendChild(cell);
+    const cell = pool[next];
+    next = (next + 1) % pool.length;
+    cell.style.transition = "none";
+    cell.style.opacity = "1";
+    cell.style.transform = `translate3d(${cellX}px, ${cellY}px, 0) scale(1)`;
 
     void cell.offsetWidth;
 
+    cell.style.transition = "";
     cell.style.opacity = "0";
-    cell.style.transform = `translate(${cellX}px, ${cellY}px) scale(0.7)`;
-
-    setTimeout(() => cell.remove(), LIFETIME);
+    cell.style.transform = `translate3d(${cellX}px, ${cellY}px, 0) scale(0.7)`;
   });
 }
 

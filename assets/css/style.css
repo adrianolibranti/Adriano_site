@@ -64,7 +64,6 @@
   --radius: 10px;
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-cut: cubic-bezier(0.76, 0, 0.24, 1);
   --duration: 0.6s;
 }
 
@@ -140,11 +139,9 @@ section { position: relative; }
   transform: translateY(0);
 }
 
-
 .cursor {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   z-index: 150;
   pointer-events: none;
   mix-blend-mode: difference;
@@ -168,6 +165,10 @@ section { position: relative; }
 
 .cursor__caret {
   position: fixed;
+  top: 0;
+  left: 0;
+  /* su un livello proprio: muovendosi non lascia strascichi (Safari) */
+  will-change: transform;
   width: calc(var(--caret-size, 48px) * 0.22);
   height: calc(var(--caret-size, 48px) * 1.15);
   margin: calc(var(--caret-size, 48px) * -0.575) 0 0 calc(var(--caret-size, 48px) * -0.11);
@@ -189,8 +190,10 @@ section { position: relative; }
   pointer-events: none;
   opacity: 0.07;
   mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  /* rumore già pronto in un'immagine: niente filtro SVG da calcolare, più leggero in Safari */
+  background-image: url("../img/grain.png");
   animation: grainShift 0.8s steps(1) infinite;
+  will-change: transform;
 }
 @keyframes grainShift {
   0% { transform: translate(0, 0); }
@@ -292,6 +295,16 @@ body.is-scrolled .site-header::before { opacity: 1; }
   background: radial-gradient(closest-side, rgba(232, 106, 51, 0.2), rgba(232, 106, 51, 0.07) 55%, transparent 100%);
   pointer-events: none;
 }
+/* Un velo di rumore fisso sulla sfumatura: rompe le righine (banding) che Safari mostra nei gradienti scuri */
+.hero__glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../img/grain.png");
+  opacity: 0.09;
+  -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
+  mask-image: radial-gradient(closest-side, #000, transparent);
+}
 
 .hero__title {
   font-size: clamp(1.7rem, 3.3vw, 3.2rem);
@@ -315,7 +328,6 @@ body.is-scrolled .site-header::before { opacity: 1; }
 }
 .hero__word-inner {
   display: inline-block;
-  transition: transform 1.7s var(--ease) 0.2s, opacity 1.2s ease 0.2s;
 }
 
 .hero__figure {
@@ -336,30 +348,12 @@ body.is-scrolled .site-header::before { opacity: 1; }
   will-change: transform;
 }
 
-.hero__rest {
-  position: absolute;
-  right: var(--side-padding);
-  bottom: 9svh;
-  z-index: 3;
-  max-width: 9.5em;
-  text-align: right;
-  transition: opacity 1s ease 1s, translate 1.2s var(--ease) 1s;
-}
-
 .hero__info {
   position: absolute;
   left: var(--side-padding);
   bottom: 9svh;
   z-index: 3;
   max-width: 24rem;
-}
-
-.hero__eyebrow {
-  margin: 0 0 1rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--color-accent);
 }
 
 .hero__subtitle {
@@ -389,6 +383,7 @@ body.is-scrolled .site-header::before { opacity: 1; }
   mix-blend-mode: difference;
   pointer-events: none;
 }
+.hero__hover-caret { will-change: transform; }
 .hero__type-caret.is-blink { animation: typeBlink 0.5s steps(1) infinite; }
 .hero__hover-caret {
   top: 0;
@@ -996,7 +991,6 @@ body.is-scrolled .site-header::before { opacity: 1; }
 .page-hero {
   padding: clamp(9rem, 15vw, 12rem) var(--side-padding) 0;
 }
-.page-hero__back,
 .project-hero__back {
   display: inline-block;
   margin-bottom: 2.5rem;
@@ -1006,7 +1000,6 @@ body.is-scrolled .site-header::before { opacity: 1; }
   color: var(--color-text-dim);
   transition: color var(--duration) var(--ease);
 }
-.page-hero__back:hover,
 .project-hero__back:hover { color: var(--color-accent); }
 
 .page-hero__title {
@@ -1016,8 +1009,6 @@ body.is-scrolled .site-header::before { opacity: 1; }
   text-wrap: balance;
   color: var(--color-accent);
 }
-
-.work--page { padding: clamp(2.5rem, 5vw, 4rem) var(--side-padding) clamp(2rem, 4vw, 4rem); }
 
 .projects {
   padding: clamp(2.5rem, 5vw, 4rem) var(--side-padding) clamp(2rem, 4vw, 4rem);
@@ -1074,12 +1065,6 @@ body.is-scrolled .site-header::before { opacity: 1; }
   border-radius: 999px;
   font-size: 0.62rem;
   letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--color-text-dim);
-}
-.project-card__tag {
-  font-size: 0.66rem;
-  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--color-text-dim);
 }
@@ -1395,15 +1380,6 @@ video.project-video {
 
 /* Hero impilato: tablet, finestre strette e schermi verticali */
 @media (max-width: 1100px), (max-aspect-ratio: 1/1) {
-  .hero__rest {
-    left: 0;
-    right: 0;
-    bottom: 5svh;
-    max-width: none;
-    text-align: center;
-    font-size: clamp(1.5rem, 6.6vw, 2.8rem);
-  }
-
   .hero__info {
     position: static;
     max-width: 30rem;
@@ -1491,7 +1467,7 @@ video.project-video {
   html { scroll-behavior: auto; }
   .reveal, .work-card, .work-card__img, .cursor__caret, .project-card,
   .logos-carousel__track, .grain, .gallery-strip__img, .about__photo img,
-  .hero__word-inner, .hero__figure, .hero__rest, .project-strip__preview, .project-next__title {
+  .hero__word-inner, .hero__figure, .project-strip__preview, .project-next__title {
     animation: none !important;
     transition: none !important;
   }
