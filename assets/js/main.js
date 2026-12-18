@@ -49,10 +49,39 @@ function initHeroDepth() {
 
   if (window.matchMedia("(pointer: coarse)").matches) return;
 
+  // STORIE e la foto scivolano verso la posizione del mouse invece di saltarci:
+  // niente scatti quando il mouse entra da fuori finestra o scende dal menu
+  let target = 0;
+  let current = 0;
+  let last = 0;
+  let running = false;
+
+  function glide(now) {
+    const dt = last ? Math.min(now - last, 64) : 16;
+    last = now;
+    current += (target - current) * (1 - Math.exp(-dt / 180));
+    if (Math.abs(target - current) < 0.001) current = target;
+    stage.style.setProperty("--mx", current.toFixed(4));
+    if (current !== target) {
+      requestAnimationFrame(glide);
+    } else {
+      running = false;
+    }
+  }
+
+  function moveTo(x) {
+    target = x;
+    if (running) return;
+    running = true;
+    last = 0;
+    requestAnimationFrame(glide);
+  }
+
   stage.addEventListener("mousemove", (e) => {
-    const x = (e.clientX / window.innerWidth - 0.5) * 2;
-    stage.style.setProperty("--mx", x.toFixed(3));
+    moveTo((e.clientX / window.innerWidth - 0.5) * 2);
   });
+  // mouse fuori dalla finestra: tornano dolcemente al centro
+  document.documentElement.addEventListener("mouseleave", () => moveTo(0));
 }
 
 function initQuoteParallax() {
@@ -121,37 +150,56 @@ function initCustomCursor() {
     return range;
   }
 
-  document.querySelectorAll('[data-cursor="text"]').forEach((el) => {
-    let textRange = null;
-    let isActive = false;
+  // Un solo controllo per tutte le scritte con cursore a I. Si rifà anche durante lo scroll,
+  // perché il mouse fermo non manda eventi: così la I sparisce appena la scritta se ne va
+  let currentEl = null;
+  let textRange = null;
+  let isActive = false;
+  let lastX = -1;
+  let lastY = -1;
+  let queued = false;
 
-    el.addEventListener("mouseenter", () => {
-      textRange = buildTextRange(el);
-    });
+  function check() {
+    queued = false;
+    const hit = lastX < 0 ? null : document.elementFromPoint(lastX, lastY);
+    const el = hit ? hit.closest('[data-cursor="text"]') : null;
 
-    el.addEventListener("mousemove", (e) => {
-      const overText = isOverText(textRange, e.clientX, e.clientY);
+    if (el !== currentEl) {
+      currentEl = el;
+      textRange = el ? buildTextRange(el) : null;
+    }
 
-      if (overText && !isActive) {
-        isActive = true;
-        cursor.classList.add("is-text-hovering");
-        const fontSize = parseFloat(getComputedStyle(el).fontSize);
-        if (fontSize) caret.style.setProperty("--caret-size", `${fontSize}px`);
-      } else if (!overText && isActive) {
-        isActive = false;
-        cursor.classList.remove("is-text-hovering");
-      }
+    const overText = !!el && isOverText(textRange, lastX, lastY);
 
-      if (overText) {
-        const target = document.elementFromPoint(e.clientX, e.clientY) || el;
-        caret.style.setProperty("--caret-color", getComputedStyle(target).color);
-      }
-    });
-
-    el.addEventListener("mouseleave", () => {
+    if (overText && !isActive) {
+      isActive = true;
+      cursor.classList.add("is-text-hovering");
+      const fontSize = parseFloat(getComputedStyle(el).fontSize);
+      if (fontSize) caret.style.setProperty("--caret-size", `${fontSize}px`);
+    } else if (!overText && isActive) {
       isActive = false;
       cursor.classList.remove("is-text-hovering");
-    });
+    }
+
+    if (overText) caret.style.setProperty("--caret-color", getComputedStyle(hit).color);
+  }
+
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(check);
+  }
+
+  window.addEventListener("mousemove", (e) => {
+    lastX = e.clientX;
+    lastY = e.clientY;
+    check(); // subito, così i quadratini sanno già se sei su una scritta
+  });
+  window.addEventListener("scroll", queue, { passive: true });
+  document.documentElement.addEventListener("mouseleave", () => {
+    lastX = -1;
+    lastY = -1;
+    queue();
   });
 
   initHeroCaret(cursor);
