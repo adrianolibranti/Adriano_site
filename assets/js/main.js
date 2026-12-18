@@ -1,29 +1,70 @@
 // Telefoni e tablet: niente animazioni legate allo scroll
 const isTouchOrSmall = window.matchMedia("(max-width: 860px), (pointer: coarse)").matches;
 
-function initPreloader() {
-  const preloader = document.getElementById("preloader");
-  if (!preloader) return;
+// Misura del cursore su STORIE: la stessa del cursore su "Adriano Libranti" in Chi sono
+function heroCaretSize() {
+  const name = document.querySelector(".about__name");
+  return name ? parseFloat(getComputedStyle(name).fontSize) : 0.086 * window.innerWidth;
+}
 
-  document.body.classList.add("is-loading");
+// Apertura della home: "STORIE" viene battuta lettera per lettera, con il cursore che lampeggia
+function initHeroTyping() {
+  const root = document.documentElement;
+  const word = document.querySelector(".hero__word");
+  const inner = word && word.querySelector(".hero__word-inner");
+  if (!inner || !root.classList.contains("js-typing")) return;
 
-  const duration = 1400;
-  const start = performance.now();
+  function done() {
+    inner.style.clipPath = "";
+    root.classList.remove("js-typing");
+  }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
 
-  function tick(now) {
-    const progress = Math.min((now - start) / duration, 1);
-    preloader.style.setProperty("--progress", progress);
+  const caret = document.createElement("span");
+  caret.className = "hero__type-caret is-blink";
+  caret.setAttribute("aria-hidden", "true");
+  word.appendChild(caret);
+  // misura del cursore presa dal titolo, come quella del cursore che segue il mouse
+  word.style.setProperty("--caret-size", `${heroCaretSize()}px`);
 
-    if (progress < 1) {
-      requestAnimationFrame(tick);
-    } else {
-      preloader.classList.add("is-done");
-      document.body.classList.remove("is-loading");
-      setTimeout(() => preloader.remove(), 1500);
+  const text = inner.firstChild;
+  const letters = text.textContent.length;
+  const START = 450; // il cursore lampeggia prima di iniziare
+  const STEP = 110; // una lettera ogni 110 ms
+
+  // Mostra le prime n lettere: misura ogni volta, così regge anche se la finestra cambia misura
+  function show(n) {
+    const wordLeft = word.getBoundingClientRect().left;
+    const box = inner.getBoundingClientRect();
+    let end = box.left;
+    if (n > 0) {
+      const range = document.createRange();
+      range.setStart(text, 0);
+      range.setEnd(text, n);
+      end = range.getBoundingClientRect().right;
     }
+    inner.style.clipPath = `inset(-20% ${box.width - (end - box.left)}px -20% 0)`;
+    caret.style.left = end - wordLeft + caret.offsetWidth * 0.6 + "px";
   }
 
-  requestAnimationFrame(tick);
+  function start() {
+    show(0);
+    for (let i = 1; i <= letters; i++) {
+      setTimeout(() => {
+        caret.classList.remove("is-blink");
+        show(i);
+      }, START + STEP * (i - 1));
+    }
+    const typed = START + STEP * letters;
+    setTimeout(() => {
+      caret.classList.add("is-blink");
+      done();
+    }, typed);
+    setTimeout(() => caret.remove(), typed + 500);
+  }
+
+  // misura solo quando il font è pronto, altrimenti le lettere cadrebbero nel punto sbagliato
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
 }
 
 function initHeroDepth() {
@@ -93,6 +134,82 @@ function initCustomCursor() {
     caret.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
   });
 
+  // Su STORIE il cursore vive dentro la scritta, così passa dietro la foto;
+  // sopra la foto resta solo il cursore normale del sito
+  const heroWord = document.querySelector(".hero__word");
+  const heroInner = heroWord && heroWord.querySelector(".hero__word-inner");
+  const figure = document.querySelector(".hero__figure");
+  let heroCaret = null;
+  if (heroInner) {
+    heroCaret = document.createElement("span");
+    heroCaret.className = "hero__type-caret hero__hover-caret";
+    heroCaret.setAttribute("aria-hidden", "true");
+    heroWord.appendChild(heroCaret);
+  }
+
+  // Trasparenza della foto, in piccolo, per sapere se il mouse è sopra la figura o sullo sfondo
+  let alpha = null;
+  function loadAlpha() {
+    if (!figure || !figure.naturalWidth) return;
+    const w = 240;
+    const h = Math.round((w * figure.naturalHeight) / figure.naturalWidth);
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(figure, 0, 0, w, h);
+    try {
+      alpha = { w, h, data: ctx.getImageData(0, 0, w, h).data };
+    } catch (err) {
+      alpha = null;
+    }
+  }
+  if (figure) {
+    if (figure.complete) loadAlpha();
+    else figure.addEventListener("load", loadAlpha, { once: true });
+  }
+  function overFigure(x, y) {
+    if (!alpha) return false;
+    const r = figure.getBoundingClientRect();
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return false;
+    const px = Math.min(alpha.w - 1, Math.floor(((x - r.left) / r.width) * alpha.w));
+    const py = Math.min(alpha.h - 1, Math.floor(((y - r.top) / r.height) * alpha.h));
+    return alpha.data[(py * alpha.w + px) * 4 + 3] > 128;
+  }
+
+  // true se il puntatore è sulla scritta STORIE (in quel caso il cursore normale a I si nasconde)
+  function trackHero(x, y) {
+    if (!heroCaret) return false;
+    const typing = document.documentElement.classList.contains("js-typing");
+    // la I grande solo sulle lettere di STORIE, tranne sopra la foto; intorno il cursore normale
+    const r = heroInner.getBoundingClientRect();
+    const inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    const onPhoto = inside && overFigure(x, y);
+    const on = inside && !typing && !onPhoto;
+    // anche il cursore del browser: a I solo sulle lettere, normale intorno e sopra la foto
+    heroInner.style.cursor = inside && !onPhoto ? "text" : "default";
+    cursor.classList.toggle("is-on-hero", x >= 0);
+    heroCaret.classList.toggle("is-on", on);
+    cursor.classList.toggle("is-hero-caret", on);
+    if (on) {
+      const box = heroWord.getBoundingClientRect();
+      const scale = box.width / heroWord.offsetWidth || 1;
+      heroWord.style.setProperty("--caret-size", `${heroCaretSize()}px`);
+      heroCaret.style.translate = `${(x - box.left) / scale}px ${(y - box.top) / scale}px`;
+    }
+    return x >= 0;
+  }
+
+  // Scorrendo la pagina la scritta si sposta sotto il mouse fermo: ricontrolla dove si trova
+  let lastX = -1;
+  let lastY = -1;
+  window.addEventListener("mousemove", (e) => { lastX = e.clientX; lastY = e.clientY; }, { passive: true });
+  window.addEventListener("scroll", () => {
+    if (!heroCaret || !cursor.classList.contains("is-on-hero")) return;
+    const title = heroWord.closest('[data-cursor="text"]');
+    if (title) title.dispatchEvent(new MouseEvent("mousemove", { clientX: lastX, clientY: lastY }));
+  }, { passive: true });
+
   function isOverText(range, x, y) {
     if (!range) return false;
     const rects = range.getClientRects();
@@ -142,7 +259,8 @@ function initCustomCursor() {
         cursor.classList.remove("is-text-hovering");
       }
 
-      if (overText) {
+      const onHero = el.contains(heroWord) && trackHero(overText ? e.clientX : -1, e.clientY);
+      if (overText && !onHero) {
         const target = document.elementFromPoint(e.clientX, e.clientY) || el;
         caret.style.setProperty("--caret-color", getComputedStyle(target).color);
       }
@@ -151,6 +269,7 @@ function initCustomCursor() {
     el.addEventListener("mouseleave", () => {
       isActive = false;
       cursor.classList.remove("is-text-hovering");
+      if (el.contains(heroWord)) trackHero(-1, -1);
     });
   });
 }
@@ -168,7 +287,11 @@ function initCursorTrail() {
   let lastKey = null;
 
   window.addEventListener("mousemove", (e) => {
-    if (cursor && cursor.classList.contains("is-text-hovering")) return;
+    // niente quadratini quando si vede un cursore a I; intorno a STORIE e sulla foto sì
+    if (cursor) {
+      const smallCaret = cursor.classList.contains("is-text-hovering") && !cursor.classList.contains("is-on-hero");
+      if (smallCaret || cursor.classList.contains("is-hero-caret")) return;
+    }
 
     const cellX = Math.floor(e.clientX / GRID_SIZE) * GRID_SIZE;
     const cellY = Math.floor(e.clientY / GRID_SIZE) * GRID_SIZE;
@@ -257,6 +380,7 @@ function initScrollText() {
     });
     textNode.parentNode.replaceChild(fragment, textNode);
   });
+  container.classList.add("is-split");
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     chars.forEach((c) => c.classList.add("is-typed"));
@@ -403,7 +527,7 @@ function initVideoFacades() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  initPreloader();
+  initHeroTyping();
   initCustomCursor();
   initCursorTrail();
   initScrollReveal();
