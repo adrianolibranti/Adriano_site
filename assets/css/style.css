@@ -230,6 +230,16 @@ section { position: relative; }
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   animation: grainShift 0.8s steps(1) infinite;
 }
+/* Da mobile la grana resta ma ferma e senza fusione con la pagina:
+   animata e in "overlay" costringe il telefono a ridisegnare tutto a ogni scroll */
+@media (max-width: 860px), (pointer: coarse) {
+  .grain {
+    inset: 0;
+    animation: none;
+    mix-blend-mode: normal;
+    opacity: 0.045;
+  }
+}
 @keyframes grainShift {
   0% { transform: translate(0, 0); }
   12.5% { transform: translate(-46px, 28px); }
@@ -426,13 +436,20 @@ body.is-scrolled .site-header::before { opacity: 1; }
 }
 .hero__line { display: block; }
 
-/* Da mobile la presentazione entra dopo il primo scroll, sopra la barra di Safari */
-.hero__info.is-waiting {
+/* Da mobile la presentazione entra dopo il primo scroll, sopra la barra di Safari:
+   una riga alla volta, lenta e morbida */
+.hero__info.is-waiting .hero__line {
   opacity: 0;
-  translate: 0 1.5rem;
-  transition: opacity 0.8s ease, translate 0.9s var(--ease);
+  translate: 0 0.9rem;
+  filter: blur(4px);
+  transition:
+    opacity 1.6s cubic-bezier(0.25, 0.1, 0.25, 1),
+    translate 1.8s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1.6s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
-.hero__info.is-waiting.is-shown { opacity: 1; translate: 0 0; }
+.hero__info.is-waiting .hero__line:nth-child(2) { transition-delay: 0.25s; }
+.hero__info.is-waiting .hero__line:nth-child(3) { transition-delay: 0.5s; }
+.hero__info.is-waiting.is-shown .hero__line { opacity: 1; translate: 0 0; filter: blur(0); }
 
 body.is-loading .hero__word-inner { opacity: 0; transform: translateY(10%) scale(1.08); }
 body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
