@@ -5,11 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pagina non trovata | Adriano Libranti</title>
   <meta name="robots" content="noindex">
-  <!-- Percorsi dalla radice: la 404 può essere servita a qualunque indirizzo, anche dentro una sottocartella -->
-  <link rel="icon" type="image/png" href="/assets/img/favicon.png">
-  <link rel="preload" href="/fonts/anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/courier-prime-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/style.css?v=121">
+  <!-- La 404 può comparire a qualunque indirizzo: qui si calcola dove inizia il sito
+       (su github.io è la prima cartella, es. /Adriano_site/; con un dominio proprio è /)
+       e tutti i percorsi sotto partono da lì -->
+  <script>
+    (function () {
+      var first = location.pathname.split("/")[1];
+      var root = location.hostname.endsWith("github.io") && first ? "/" + first + "/" : "/";
+      var base = document.createElement("base");
+      base.href = root;
+      document.head.appendChild(base);
+    })();
+  </script>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="preload" href="fonts/anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/courier-prime-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css?v=121">
 </head>
 <body id="top" class="page-404">
   <div class="cursor" id="cursor" aria-hidden="true">
@@ -19,17 +30,17 @@
   <div class="grain" aria-hidden="true"></div>
 
   <header class="site-header">
-    <a href="/" class="site-header__logo">
-      <img src="/assets/img/logo.png" alt="Adriano Libranti">
+    <a href="./" class="site-header__logo">
+      <img src="assets/img/logo.png" alt="Adriano Libranti">
     </a>
 
-    <a href="/" class="site-header__cta">Torna al sito</a>
+    <a href="./" class="site-header__cta">Torna al sito</a>
   </header>
 
   <main class="notfound">
     <p class="notfound__code" aria-label="Errore 404">
       <span>4</span>
-      <img src="/assets/img/404/sandalo.svg" alt="" class="notfound__sandal" width="140" height="280">
+      <img src="assets/img/404/sandalo.svg" alt="" class="notfound__sandal" width="140" height="280">
       <span>4</span>
     </p>
 
@@ -39,6 +50,6 @@
     <p class="notfound__hint">Controlla in zona Carrapipi.</p>
   </main>
 
-  <script src="/assets/js/main.js?v=66"></script>
+  <script src="assets/js/main.js?v=66"></script>
 </body>
 </html>
