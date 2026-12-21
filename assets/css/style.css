@@ -650,8 +650,9 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   display: flex;
   width: max-content;
   animation: logosScroll 32s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
 }
-.logos-carousel:hover .logos-carousel__track { animation-play-state: paused; }
 .logos-carousel--static .logos-carousel__track {
   animation: none;
   width: 100%;
@@ -681,7 +682,7 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   opacity: 0.6;
   transition: opacity var(--duration) var(--ease), color var(--duration) var(--ease);
 }
-.logo-item:hover { opacity: 1; color: var(--color-text); }
+
 .logo-item__caption {
   font-size: 0.55rem;
   letter-spacing: 0.14em;
@@ -690,7 +691,7 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   opacity: 0.7;
   transition: color var(--duration) var(--ease), opacity var(--duration) var(--ease);
 }
-.logo-item:hover .logo-item__caption { color: var(--color-text); opacity: 1; }
+
 .logo-item img {
   height: 28px;
   width: auto;
@@ -698,8 +699,16 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   opacity: 0.6;
   transition: opacity var(--duration) var(--ease), filter var(--duration) var(--ease);
 }
-.logo-item:hover img { opacity: 1; filter: grayscale(0) brightness(1); }
 .logo-item img.logo-item__img--gripmoto { height: 34px; }
+
+/* Pausa e logo a colori solo con un mouse vero: da touch il dito che scorre
+   la pagina conta come "hover" e bloccherebbe il carosello */
+@media (hover: hover) and (pointer: fine) {
+  .logos-carousel:hover .logos-carousel__track { animation-play-state: paused; }
+  .logo-item:hover { opacity: 1; color: var(--color-text); }
+  .logo-item:hover .logo-item__caption { color: var(--color-text); opacity: 1; }
+  .logo-item:hover img { opacity: 1; filter: grayscale(0) brightness(1); }
+}
 
 @keyframes logosScroll {
   from { transform: translateX(0); }

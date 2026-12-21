@@ -513,20 +513,37 @@ function initLogosCarousel() {
   const SPEED = 40; // pixel al secondo
   let clone = null;
   let lastWidth = 0;
+  let scrolling = false;
+  let duration = 0;
 
   function update() {
     lastWidth = carousel.clientWidth;
-    carousel.classList.add("logos-carousel--static");
-    carousel.classList.remove("logos-carousel--wrap");
+
+    if (reduceMotion) {
+      carousel.classList.remove("logos-carousel--wrap");
+      if (group.scrollWidth > carousel.clientWidth) carousel.classList.add("logos-carousel--wrap");
+      return;
+    }
+
+    const width = group.scrollWidth;
+    const needsScroll = width > carousel.clientWidth;
+    const newDuration = width / SPEED;
+    // se non cambia niente, non si tocca: riavviare l'animazione la farebbe saltare
+    if (needsScroll === scrolling && (!needsScroll || Math.abs(newDuration - duration) < 0.5)) return;
+
+    scrolling = needsScroll;
+    duration = newDuration;
     if (clone) { clone.remove(); clone = null; }
 
-    if (group.scrollWidth <= carousel.clientWidth) return;
-    if (reduceMotion) { carousel.classList.add("logos-carousel--wrap"); return; }
+    if (!needsScroll) {
+      carousel.classList.add("logos-carousel--static");
+      return;
+    }
 
     clone = group.cloneNode(true);
     clone.setAttribute("aria-hidden", "true");
     track.appendChild(clone);
-    track.style.animationDuration = `${(group.scrollWidth / SPEED).toFixed(1)}s`;
+    track.style.animationDuration = `${newDuration.toFixed(1)}s`;
     carousel.classList.remove("logos-carousel--static");
   }
 
