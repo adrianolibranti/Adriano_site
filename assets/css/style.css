@@ -322,11 +322,13 @@ body.is-scrolled .site-header::before { opacity: 1; }
 .hero__stage {
   /* --fig-h: altezza della figura. Il titolo si adatta per restare sotto l'header
      e farsi coprire dal cappuccio per circa metà dell'altezza delle lettere. */
-  --fig-h: 66svh;
-  --word-size: min(37vw, calc((100svh - 7rem - var(--fig-h)) / 0.39));
+  /* --stage-h: mai sotto i 34rem, così su schermi bassi (telefono in orizzontale)
+     foto e STORIE restano grandi invece di schiacciarsi */
+  --stage-h: max(100svh, 34rem);
+  --fig-h: calc(var(--stage-h) * 0.66);
+  --word-size: min(37vw, calc((var(--stage-h) - 7rem - var(--fig-h)) / 0.39));
   position: relative;
-  height: 100svh;
-  min-height: 34rem;
+  height: var(--stage-h);
   overflow: hidden;
 }
 
@@ -1578,7 +1580,7 @@ video.project-video {
 }
 
 @media (max-aspect-ratio: 1/1) {
-  .hero__stage { --fig-h: min(74svh, 200vw); }
+  .hero__stage { --fig-h: min(calc(var(--stage-h) * 0.74), 200vw); }
 }
 
 @media (max-width: 860px) {
