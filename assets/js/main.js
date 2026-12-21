@@ -456,7 +456,7 @@ function initScrollText() {
 }
 
 function initGalleryLightbox() {
-  const thumbs = document.querySelectorAll(".gallery-strip__img");
+  const thumbs = [...document.querySelectorAll(".gallery-strip__img")];
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightboxImg");
   const closeBtn = document.getElementById("lightboxClose");
@@ -464,40 +464,152 @@ function initGalleryLightbox() {
   const nextBtn = document.getElementById("lightboxNext");
   if (!thumbs.length || !lightbox || !lightboxImg) return;
 
+  const total = thumbs.length;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let current = 0;
+  let lastFocus = null;
+  let animating = false;
 
-  function show(index) {
-    current = (index + thumbs.length) % thumbs.length;
+  const isOpen = () => lightbox.classList.contains("is-open");
+  const wrap = (i) => (i + total) % total;
+
+  function preload(i) {
+    const img = new Image();
+    img.src = thumbs[wrap(i)].src;
+  }
+
+  function render() {
     lightboxImg.src = thumbs[current].src;
+    lightboxImg.alt = thumbs[current].alt || "";
+    preload(current + 1);
+    preload(current - 1);
+  }
+
+  function setImg(x, opacity, animated, y = 0) {
+    lightboxImg.style.transition = animated ? "transform 0.26s var(--ease), opacity 0.26s ease" : "none";
+    lightboxImg.style.transform = x || y ? `translate3d(${x}px, ${y}px, 0)` : "";
+    lightboxImg.style.opacity = opacity;
+  }
+
+  // dir = +1 successiva, -1 precedente. La foto esce da un lato ed entra dall'altro
+  function go(dir) {
+    if (animating) return;
+    if (reduceMotion || !isOpen()) {
+      current = wrap(current + dir);
+      render();
+      return;
+    }
+    animating = true;
+    const shift = Math.min(window.innerWidth * 0.35, 320);
+    setImg(-dir * shift, 0, true);
+    setTimeout(() => {
+      current = wrap(current + dir);
+      render();
+      setImg(dir * shift, 0, false);
+      void lightboxImg.offsetWidth;
+      setImg(0, 1, true);
+      setTimeout(() => { animating = false; }, 260);
+    }, 200);
   }
 
   function open(index) {
-    show(index);
+    lastFocus = document.activeElement;
+    current = wrap(index);
+    render();
+    setImg(0, 1, false);
     lightbox.classList.add("is-open");
     lightbox.setAttribute("aria-hidden", "false");
     document.body.classList.add("is-lightbox-open");
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
   }
 
   function close() {
     lightbox.classList.remove("is-open");
     lightbox.setAttribute("aria-hidden", "true");
     document.body.classList.remove("is-lightbox-open");
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
-  thumbs.forEach((img, i) => img.addEventListener("click", () => open(i)));
+  // le miniature si aprono anche da tastiera (Invio o Spazio)
+  thumbs.forEach((img, i) => {
+    img.setAttribute("tabindex", "0");
+    img.setAttribute("role", "button");
+    img.setAttribute("aria-label", `Apri la foto ${i + 1} di ${total}`);
+    img.addEventListener("click", () => open(i));
+    img.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        open(i);
+      }
+    });
+  });
+
   if (closeBtn) closeBtn.addEventListener("click", close);
-  if (prevBtn) prevBtn.addEventListener("click", () => show(current - 1));
-  if (nextBtn) nextBtn.addEventListener("click", () => show(current + 1));
+  if (prevBtn) prevBtn.addEventListener("click", () => go(-1));
+  if (nextBtn) nextBtn.addEventListener("click", () => go(1));
 
   lightbox.addEventListener("click", (e) => {
     if (e.target === lightbox) close();
   });
 
   window.addEventListener("keydown", (e) => {
-    if (!lightbox.classList.contains("is-open")) return;
+    if (!isOpen()) return;
     if (e.key === "Escape") close();
-    if (e.key === "ArrowRight") show(current + 1);
-    if (e.key === "ArrowLeft") show(current - 1);
+    else if (e.key === "ArrowRight") go(1);
+    else if (e.key === "ArrowLeft") go(-1);
+    else if (e.key === "Tab") {
+      // il focus resta dentro la galleria finché è aperta
+      const focusable = [prevBtn, nextBtn, closeBtn].filter((b) => b && b.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!focusable.includes(document.activeElement)) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  // Swipe da touch: la foto segue il dito; destra/sinistra cambia foto, giù chiude
+  let startX = 0;
+  let startY = 0;
+  let dx = 0;
+  let dy = 0;
+  let axis = null;
+  let tracking = false;
+
+  lightbox.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1 || animating) { tracking = false; return; }
+    tracking = true;
+    axis = null;
+    dx = dy = 0;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+
+  lightbox.addEventListener("touchmove", (e) => {
+    if (!tracking) return;
+    dx = e.touches[0].clientX - startX;
+    dy = e.touches[0].clientY - startY;
+    if (!axis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    if (!axis) return;
+    e.preventDefault();
+    if (axis === "x") {
+      setImg(dx, 1 - Math.min(Math.abs(dx) / window.innerWidth, 0.6), false);
+    } else if (dy > 0) {
+      setImg(0, 1 - Math.min(dy / 400, 0.7), false, dy);
+    }
+  }, { passive: false });
+
+  lightbox.addEventListener("touchend", () => {
+    if (!tracking) return;
+    tracking = false;
+    if (axis === "x" && Math.abs(dx) > 60) {
+      go(dx < 0 ? 1 : -1);
+    } else if (axis === "y" && dy > 110) {
+      close();
+    } else {
+      setImg(0, 1, true);
+    }
   });
 }
 
