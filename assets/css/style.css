@@ -810,7 +810,7 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
 
 /* Citazione: fotogramma in letterbox con parallasse */
 .quote {
-  min-height: min(92vh, 62vw);
+  min-height: min(92svh, 62vw);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -837,12 +837,17 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   inset: -14% 0;
   z-index: -1;
 }
+/* Il viraggio (grayscale 0.6, contrast 1.05, brightness 0.7) è già nel file:
+   niente filtro CSS da ricalcolare mentre si scorre */
 .quote__bg img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(0.6) contrast(1.05) brightness(0.7);
-  will-change: transform;
+}
+/* Il livello GPU serve solo al parallasse, che c'è solo da desktop */
+@media (min-width: 861px) and (pointer: fine) {
+  .quote__bg img { will-change: transform; }
 }
 .quote__text {
   margin: 0 auto;
@@ -1457,7 +1462,7 @@ video.project-video {
   .work-card + .work-card { border-left: none; border-top: 1px solid var(--color-line); }
   .work-card--media + .work-card--media { border-top: none; }
 
-  .quote { min-height: 70vh; }
+  .quote { min-height: 70svh; }
 
   .contact__meta { flex-direction: column; gap: 0.75rem; }
 
@@ -1506,6 +1511,7 @@ video.project-video {
     transition: none;
   }
   .hero__figure { transform: translate3d(-50%, 0, 0); }
+  .quote__bg { inset: 0; }
   .quote__bg img { transform: none !important; }
 }
 
