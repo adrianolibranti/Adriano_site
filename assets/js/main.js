@@ -691,6 +691,24 @@ function initVideoFacades() {
   });
 }
 
+function initHeroInfoReveal() {
+  const info = document.querySelector(".hero__info");
+  if (!info || !isTouchOrSmall) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  info.classList.add("is-waiting");
+
+  function check() {
+    if (window.scrollY > 30) {
+      info.classList.add("is-shown");
+      window.removeEventListener("scroll", check);
+    }
+  }
+
+  window.addEventListener("scroll", check, { passive: true });
+  check();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initPreloader();
   initCustomCursor();
@@ -704,4 +722,5 @@ document.addEventListener("DOMContentLoaded", () => {
   initQuoteParallax();
   initLogosCarousel();
   initVideoFacades();
+  initHeroInfoReveal();
 });

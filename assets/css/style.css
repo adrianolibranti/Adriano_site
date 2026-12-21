@@ -426,6 +426,14 @@ body.is-scrolled .site-header::before { opacity: 1; }
 }
 .hero__line { display: block; }
 
+/* Da mobile la presentazione entra dopo il primo scroll, sopra la barra di Safari */
+.hero__info.is-waiting {
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition: opacity 0.8s ease, translate 0.9s var(--ease);
+}
+.hero__info.is-waiting.is-shown { opacity: 1; translate: 0 0; }
+
 body.is-loading .hero__word-inner { opacity: 0; transform: translateY(10%) scale(1.08); }
 body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
 
@@ -740,11 +748,14 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   transition: filter 0.5s var(--ease), transform 1.4s var(--ease);
   cursor: pointer;
 }
-.mosaic__tile:hover .gallery-strip__img {
-  filter: grayscale(0) contrast(1.05) brightness(1);
-  transform: scale(1.05);
+/* Solo con il mouse: da mobile il tocco lascerebbe l'effetto "appiccicato" */
+@media (hover: hover) and (pointer: fine) {
+  .mosaic__tile:hover .gallery-strip__img {
+    filter: grayscale(0) contrast(1.05) brightness(1);
+    transform: scale(1.05);
+  }
+  .mosaic:hover .mosaic__tile.is-visible:not(:hover) { opacity: 0.5; }
 }
-.mosaic:hover .mosaic__tile.is-visible:not(:hover) { opacity: 0.5; }
 /* Fotogrammi con bande nere nel file: le bande restano fuori dal riquadro.
    --frame è la parte d'altezza occupata dall'immagine vera (es. 0.75 = 75%). */
 .gallery-strip__img--letterbox {
