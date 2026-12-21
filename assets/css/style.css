@@ -644,13 +644,14 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   padding-bottom: 3rem;
   border-bottom: 1px solid var(--color-line);
   overflow: hidden;
+  /* il nastro si ridisegna solo qui dentro, senza toccare il resto della pagina */
+  contain: layout paint;
 }
 .logos-carousel__track {
   display: flex;
   width: max-content;
   animation: logosScroll 32s linear infinite;
   will-change: transform;
-  backface-visibility: hidden;
 }
 .logos-carousel--static .logos-carousel__track {
   animation: none;
@@ -709,9 +710,21 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   .logo-item:hover img { opacity: 1; filter: grayscale(0) brightness(1); }
 }
 
+/* Da mobile: loghi sempre a colori e niente filtri, trasparenze o transizioni,
+   così il nastro resta un'immagine sola che il telefono sposta senza ridisegnarla */
+@media (max-width: 860px), (pointer: coarse) {
+  .logo-item,
+  .logo-item__caption,
+  .logo-item img {
+    opacity: 1;
+    transition: none;
+  }
+  .logo-item img { filter: none; }
+}
+
 @keyframes logosScroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
 }
 
 /* Mosaico di fotogrammi a tutta larghezza */
