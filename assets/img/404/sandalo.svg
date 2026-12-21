@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 280" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Sandalo visto dall'alto, disegnato per il sito: palette nero / crema / arancio -->
+  <!-- suola -->
+  <path d="M70 10 C100 10 118 38 118 80 C118 114 106 132 104 156 C102 184 112 208 110 234 C108 260 90 272 70 272 C50 272 32 260 30 234 C28 208 38 184 36 156 C34 132 22 114 22 80 C22 38 40 10 70 10 Z"
+        fill="#1a1712" stroke="#f4f1ea" stroke-width="4"/>
+  <!-- cucitura -->
+  <path d="M70 24 C93 24 106 46 106 80 C106 110 95 128 93 154 C91 182 100 206 98 232 C96 252 84 260 70 260 C56 260 44 252 42 232 C40 206 49 182 47 154 C45 128 34 110 34 80 C34 46 47 24 70 24 Z"
+        stroke="#f4f1ea" stroke-width="1.6" stroke-dasharray="5 6" opacity="0.45"/>
+  <!-- fascia sulle dita -->
+  <path d="M18 74 C40 62 100 62 122 74 L120 104 C98 94 42 94 20 104 Z"
+        fill="#e86a33" stroke="#f4f1ea" stroke-width="3"/>
+  <!-- fascia sul collo del piede -->
+  <path d="M30 146 C50 134 90 134 110 146 L108 174 C88 164 52 164 32 174 Z"
+        fill="#e86a33" stroke="#f4f1ea" stroke-width="3"/>
+  <!-- cinturino alla caviglia con fibbia -->
+  <path d="M32 208 C52 200 88 200 108 208" stroke="#e86a33" stroke-width="9"/>
+  <rect x="96" y="198" width="16" height="16" rx="2" fill="#0b0b0c" stroke="#f4f1ea" stroke-width="3"/>
+  <path d="M104 201 L104 211" stroke="#f4f1ea" stroke-width="2.5"/>
+</svg>

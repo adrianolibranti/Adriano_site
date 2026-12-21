@@ -122,15 +122,6 @@ img { max-width: 100%; display: block; }
 
 section { position: relative; }
 
-.link-arrow {
-  display: inline-block;
-  margin-top: 1.5rem;
-  font-size: 1rem;
-  border-bottom: 1px solid var(--color-line);
-  padding-bottom: 0.3rem;
-  transition: border-color var(--duration) var(--ease), color var(--duration) var(--ease);
-}
-.link-arrow:hover { border-color: var(--color-accent); color: var(--color-accent); }
 
 .reveal {
   opacity: 0;
@@ -1028,6 +1019,58 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   color: var(--color-text-dim);
 }
 
+/* Pagina 404: "4 [sandalo] 4", poi la frase in siciliano */
+.notfound {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(7rem, 12vw, 9rem) var(--side-padding) 4rem;
+  text-align: center;
+}
+.notfound__code {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.5rem, 2vw, 1.5rem);
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 22vw, 15rem);
+  line-height: 0.85;
+  color: var(--color-text);
+}
+.notfound__sandal {
+  width: auto;
+  height: 0.95em;
+  transform-origin: 50% 8%;
+  animation: sandalSway 3.2s ease-in-out infinite;
+}
+@keyframes sandalSway {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(-4deg); }
+}
+.notfound__title {
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  max-width: 16ch;
+  font-size: clamp(2.2rem, 6vw, 5.5rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--color-accent);
+}
+.notfound__text {
+  margin: 1.75rem 0 0;
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  color: var(--color-text);
+}
+.notfound__hint {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
 /* Intestazione delle pagine interne */
 .page-hero {
   padding: clamp(9rem, 15vw, 12rem) var(--side-padding) 0;
@@ -1528,7 +1571,8 @@ video.project-video {
   html { scroll-behavior: auto; }
   .reveal, .preloader__panel, .preloader__center, .work-card, .work-card__img, .cursor__caret, .project-card,
   .logos-carousel__track, .grain, .gallery-strip__img, .about__photo img,
-  .hero__word-inner, .hero__figure, .hero__rest, .project-strip__preview, .project-next__title {
+  .hero__word-inner, .hero__figure, .hero__rest, .project-strip__preview, .project-next__title,
+  .notfound__sandal {
     animation: none !important;
     transition: none !important;
   }
