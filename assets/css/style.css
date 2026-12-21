@@ -1019,14 +1019,20 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   color: var(--color-text-dim);
 }
 
-/* Pagina 404: "4 [sandalo] 4", poi la frase in siciliano */
+/* Pagina 404: "4 [sandalo] 4", poi la frase in siciliano. Pagina fissa, non scorre */
+html:has(body.page-404),
+body.page-404 {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 .notfound {
-  min-height: 100svh;
+  height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: clamp(7rem, 12vw, 9rem) var(--side-padding) 4rem;
+  padding: clamp(5rem, 11svh, 8rem) var(--side-padding) clamp(1.5rem, 4svh, 3rem);
   text-align: center;
 }
 .notfound__code {
@@ -1035,7 +1041,7 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   align-items: center;
   gap: clamp(0.5rem, 2vw, 1.5rem);
   font-family: var(--font-display);
-  font-size: clamp(6rem, 22vw, 15rem);
+  font-size: clamp(4.5rem, min(22vw, 26svh), 15rem);
   line-height: 0.85;
   color: var(--color-text);
 }
@@ -1050,16 +1056,16 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   50% { transform: rotate(-4deg); }
 }
 .notfound__title {
-  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  margin: clamp(1.25rem, 4svh, 3rem) 0 0;
   max-width: 16ch;
-  font-size: clamp(2.2rem, 6vw, 5.5rem);
+  font-size: clamp(1.9rem, min(6vw, 7.5svh), 5.5rem);
   line-height: 0.95;
   text-transform: uppercase;
   text-wrap: balance;
   color: var(--color-accent);
 }
 .notfound__text {
-  margin: 1.75rem 0 0;
+  margin: clamp(1rem, 3svh, 1.75rem) 0 0;
   font-size: clamp(1rem, 1.6vw, 1.2rem);
   color: var(--color-text);
 }
