@@ -467,8 +467,9 @@ function initScrollText() {
   textNodes.forEach((textNode) => {
     const fragment = document.createDocumentFragment();
     [...textNode.textContent].forEach((char) => {
-      if (char === " ") {
-        fragment.appendChild(document.createTextNode(" "));
+      // spazi e a capo dell'HTML restano testo: non sono lettere da scrivere
+      if (/\s/.test(char)) {
+        fragment.appendChild(document.createTextNode(char));
       } else {
         const span = document.createElement("span");
         span.className = "scroll-text__char";
@@ -489,6 +490,8 @@ function initScrollText() {
   const END_VH = 0.4;
 
   let ticking = false;
+  const caret = createTypeCaret();
+  let lastCount = -1;
 
   function update() {
     const vh = window.innerHeight;
@@ -503,6 +506,15 @@ function initScrollText() {
     chars.forEach((span, i) => {
       span.classList.toggle("is-typed", i < visibleCount);
     });
+    if (visibleCount !== lastCount) {
+      lastCount = visibleCount;
+      if (visibleCount === 0) {
+        caret.el.remove(); // niente da scrivere ancora: nessun cursore
+      } else {
+        caret.place(chars[visibleCount - 1]);
+        if (visibleCount === chars.length) caret.finish();
+      }
+    }
     ticking = false;
   }
 
@@ -755,6 +767,30 @@ function initVideoFacades() {
   });
 }
 
+// Cursore che segue la scrittura: si mette subito dopo l'ultima lettera scritta
+function createTypeCaret(extraClass) {
+  const caret = document.createElement("span");
+  caret.className = "type-caret" + (extraClass ? " " + extraClass : "");
+  caret.setAttribute("aria-hidden", "true");
+  let typingTimer = null;
+  return {
+    el: caret,
+    // dopo l'elemento "after", o prima di "before" se non c'è ancora niente di scritto
+    place(after, before) {
+      if (after) after.after(caret);
+      else if (before) before.before(caret);
+      caret.classList.add("is-typing");
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => caret.classList.remove("is-typing"), 450);
+    },
+    // a fine scrittura resta lì e continua a lampeggiare
+    finish() {
+      clearTimeout(typingTimer);
+      caret.classList.remove("is-typing");
+    },
+  };
+}
+
 function initHeroInfoReveal() {
   const info = document.querySelector(".hero__info");
   // Solo telefoni in verticale: su tablet (verticale o orizzontale) e desktop il testo è già lì
@@ -782,24 +818,41 @@ function initHeroInfoReveal() {
 
   info.classList.add("is-waiting");
 
-  const STEP = 16; // millisecondi per lettera: tutto il testo in circa 2 secondi
+  // Cursore che aspetta all'inizio della prima riga, poi scrive
+  const caret = createTypeCaret();
+  caret.place(null, chars[0]);
+  caret.el.classList.remove("is-typing");
+
+  // Ritmo da persona che scrive: velocità irregolare, pause dopo la punteggiatura e a fine riga
+  const lineEnds = new Set();
+  info.querySelectorAll(".hero__line > span").forEach((line) => {
+    const c = line.querySelectorAll(".hero__char");
+    if (c.length) lineEnds.add(c[c.length - 1]);
+  });
+  function pausa(span) {
+    const ch = span.textContent;
+    let ms = 8 + Math.random() * 14;           // tra una lettera e l'altra
+    if (ch === ",") ms += 70;
+    if (ch === ".") ms += 150;
+    if (lineEnds.has(span)) ms += 100;          // va a capo
+    return ms;
+  }
+
   let timer = null;
   let typed = 0;
-
   function type() {
-    let last = performance.now();
-    timer = setInterval(() => {
-      const now = performance.now();
-      // se il telefono rallenta, recupera le lettere perse invece di andare a scatti più lenti
-      const n = Math.max(1, Math.round((now - last) / STEP));
-      last = now;
-      for (let i = 0; i < n && typed < chars.length; i++) chars[typed++].classList.add("is-typed");
-      if (typed >= chars.length) finish();
-    }, STEP);
+    const span = chars[typed++];
+    span.classList.add("is-typed");
+    caret.place(span);
+    if (typed >= chars.length) { finish(); return; }
+    timer = setTimeout(type, pausa(span));
   }
   function finish() {
-    clearInterval(timer);
+    clearTimeout(timer);
+    chars.forEach((c) => c.classList.add("is-typed"));
     info.classList.remove("is-waiting");
+    caret.place(chars[chars.length - 1]);
+    caret.finish();
   }
   function stop() {
     window.removeEventListener("scroll", check);

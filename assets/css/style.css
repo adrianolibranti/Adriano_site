@@ -483,6 +483,33 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   visibility: visible;
 }
 
+/* Cursore di scrittura: largo zero, così spostandolo il testo non si muove mai.
+   Lampeggia quando è fermo, resta acceso mentre scrive */
+.type-caret {
+  display: inline-block;
+  position: relative;
+  /* largo e alto zero, appoggiato sulla linea di base: non sposta né le lettere né le righe */
+  width: 0;
+  height: 0;
+  line-height: 0;
+  vertical-align: baseline;
+}
+/* stesso cursore che compare passando sopra il testo: barretta piena larga 0.22em e alta 1.15em,
+   del colore del testo, centrata sulle lettere */
+.type-caret::before {
+  content: "";
+  position: absolute;
+  left: 0.04em;
+  bottom: -0.2em;
+  width: 0.22em;
+  height: 1.15em;
+  background: currentColor;
+  border-radius: 1px;
+  animation: caretBlink 1.05s steps(1) infinite;
+}
+.type-caret.is-typing::before { animation: none; }
+@keyframes caretBlink { 50% { visibility: hidden; } }
+
 /* Chi sono: scheda a sinistra, personaggi a destra */
 .about {
   padding: clamp(2.5rem, 4vw, 4rem) var(--side-padding) clamp(2.5rem, 5vw, 4.5rem);
