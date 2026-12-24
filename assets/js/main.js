@@ -7,23 +7,85 @@ function initPreloader() {
 
   document.body.classList.add("is-loading");
 
+  // La barra dura almeno 1,4 s e aspetta la foto e i caratteri della prima schermata,
+  // ma mai più di 4 s: con una connessione lenta si entra comunque.
   const duration = 1400;
+  const MAX_WAIT = 4000;
   const start = performance.now();
+  let ready = false;
 
+  const waits = [];
+  if (document.fonts) waits.push(document.fonts.ready);
+  const figure = document.querySelector(".hero__figure");
+  if (figure && !figure.complete) {
+    waits.push(new Promise((r) => {
+      figure.addEventListener("load", r, { once: true });
+      figure.addEventListener("error", r, { once: true });
+    }));
+  }
+  Promise.all(waits).then(() => { ready = true; });
+
+  let shown = 0;
   function tick(now) {
-    const progress = Math.min((now - start) / duration, 1);
-    preloader.style.setProperty("--progress", progress);
+    const elapsed = now - start;
+    const timedOut = elapsed >= MAX_WAIT;
+    // finché la prima schermata non è pronta la barra si ferma al 90%
+    const target = Math.min(elapsed / duration, ready || timedOut ? 1 : 0.9);
+    // la barra non torna mai indietro e, quando riparte, riparte morbida
+    shown = Math.max(shown, Math.min(target, shown + 0.04));
+    preloader.style.setProperty("--progress", shown);
 
-    if (progress < 1) {
+    if (shown < 1) {
       requestAnimationFrame(tick);
     } else {
       preloader.classList.add("is-done");
       document.body.classList.remove("is-loading");
       setTimeout(() => preloader.remove(), 1500);
+      document.dispatchEvent(new Event("preloader:done"));
     }
   }
 
   requestAnimationFrame(tick);
+}
+
+// Dopo l'ingresso il sito scarica in silenzio, poche alla volta, le immagini
+// che si caricherebbero solo scorrendo: arrivando in fondo sono già pronte.
+function initBackgroundPreload() {
+  const conn = navigator.connection;
+  if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""))) return;
+
+  const queue = [...document.querySelectorAll('img[loading="lazy"]')];
+  if (!queue.length) return;
+
+  const PARALLEL = 3;
+  function next() {
+    const img = queue.shift();
+    if (!img) return;
+    if (img.complete && img.naturalWidth) { next(); return; }
+    const done = () => {
+      // decodificata ora, così non pesa mentre si scorre
+      if (img.decode) img.decode().catch(() => {}).finally(next);
+      else next();
+    };
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", next, { once: true });
+    img.loading = "eager";
+  }
+  function startQueue() {
+    const go = () => { for (let i = 0; i < PARALLEL; i++) next(); };
+    if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 1500 });
+    else setTimeout(go, 300);
+  }
+
+  // si parte quando la pagina ha finito di caricare e, in home, dopo la barra iniziale
+  const afterLoad = new Promise((r) => {
+    if (document.readyState === "complete") r();
+    else window.addEventListener("load", r, { once: true });
+  });
+  const afterPreloader = document.getElementById("preloader")
+    ? new Promise((r) => document.addEventListener("preloader:done", r, { once: true }))
+    : Promise.resolve();
+  Promise.all([afterLoad, afterPreloader]).then(startQueue);
 }
 
 function initHeroDepth() {
@@ -739,4 +801,5 @@ document.addEventListener("DOMContentLoaded", () => {
   initLogosCarousel();
   initVideoFacades();
   initHeroInfoReveal();
+  initBackgroundPreload();
 });
