@@ -871,8 +871,9 @@ function initPersonaggi() {
     let k = Math.max(2, Math.min(maxK, Math.max(accanto, sotto)));
     // accanto al menu ci vuole anche lo spazio di separazione: se non basta, l'omino si rimpicciolisce di un passo
     if (accanto >= sotto) {
-      // prova il più grande che ci sta, con menu e spazio già alla grandezza giusta
-      k = Math.max(2, Math.min(maxK, Math.floor(h / 80)));
+      // grande come la vecchia foto (larga quanto la colonna, in 4:3): l'altezza dipende dalla larghezza,
+      // non dal testo. Se il testo è più lungo scorre con te, se è più corto resta fermo e grande
+      k = Math.max(2, Math.min(maxK, Math.floor((w * 0.75) / 90)));
       while (k > 3 && menuW_k(k) + 16 * k + 56 * k > w) k--;
     }
     menuW = menuW_k(k);
@@ -881,6 +882,9 @@ function initPersonaggi() {
     const scesa = 10 * k;
     box.style.setProperty("--omino-y", `${scesa}px`);
     box.style.height = `${80 * k + scesa}px`;
+    // scorre con il testo solo se c'è davvero strada da fare: altrimenti un piccolo scatto sembrerebbe un errore
+    const corsa = (testo ? testo.offsetHeight : 0) - (80 * k + scesa);
+    box.classList.toggle("is-fermo", corsa < 0.15 * 80 * k);
     let x = accanto >= sotto ? (menuW + w) / 2 : w / 2;
     // sugli schermi grandi scivola verso destra: da 1440px in su, fino al bordo della colonna a 1920px
     const t = Math.min(1, Math.max(0, (window.innerWidth - 1440) / 480));

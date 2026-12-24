@@ -589,6 +589,8 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
 }
 .personaggi__omino.is-on { display: block; }
 .personaggi.is-paused *, .personaggi.is-paused *::before { animation-play-state: paused; }
+/* quando il testo accanto è lungo più o meno quanto l'omino (monitor grandi) resta fermo, come faceva la vecchia foto */
+.personaggi.is-fermo { position: relative; top: auto; }
 @keyframes personaggi-giro { to { background-position-x: calc(-1088px * var(--k)); } }
 @keyframes personaggi-freccia { 50% { visibility: hidden; } }
 
