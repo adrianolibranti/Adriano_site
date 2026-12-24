@@ -577,7 +577,7 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
 .personaggi__omino {
   position: absolute;
   /* in alto, allineato al nome: sui portatili, dove l'omino è più basso della colonna, non resta un vuoto sopra */
-  top: 0;
+  top: var(--omino-y, 0px);
   left: var(--x);
   display: none;
   width: calc(68px * var(--k));

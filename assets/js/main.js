@@ -877,7 +877,10 @@ function initPersonaggi() {
     }
     menuW = menuW_k(k);
     box.style.setProperty("--k", k);
-    box.style.height = `${80 * k}px`;
+    // l'omino parte un po' più in basso della finestrella del menu, in proporzione alla sua grandezza
+    const scesa = 10 * k;
+    box.style.setProperty("--omino-y", `${scesa}px`);
+    box.style.height = `${80 * k + scesa}px`;
     let x = accanto >= sotto ? (menuW + w) / 2 : w / 2;
     // sugli schermi grandi scivola verso destra: da 1440px in su, fino al bordo della colonna a 1920px
     const t = Math.min(1, Math.max(0, (window.innerWidth - 1440) / 480));
