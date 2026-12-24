@@ -76,6 +76,9 @@ html {
   /* Spazio della barra di scorrimento sempre riservato: quando il preloader o la
      lightbox bloccano lo scroll la pagina non cambia larghezza e non scatta */
   scrollbar-gutter: stable;
+  /* Safari su iPhone ingrandisce da solo il testo quando si ruota in orizzontale: no */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -438,19 +441,19 @@ body.is-scrolled .site-header::before { opacity: 1; }
 }
 .hero__line { display: block; }
 
-/* Da mobile la presentazione entra dopo il primo scroll, sopra la barra di Safari:
-   una riga alla volta, lenta e morbida */
+/* Solo da telefono in verticale la presentazione entra dopo il primo scroll,
+   sopra la barra di Safari: una riga alla volta, veloce e morbida */
 .hero__info.is-waiting .hero__line {
   opacity: 0;
   translate: 0 0.9rem;
   filter: blur(4px);
   transition:
-    opacity 1.6s cubic-bezier(0.25, 0.1, 0.25, 1),
-    translate 1.8s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 1.6s cubic-bezier(0.25, 0.1, 0.25, 1);
+    opacity 0.7s cubic-bezier(0.25, 0.1, 0.25, 1),
+    translate 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.7s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
-.hero__info.is-waiting .hero__line:nth-child(2) { transition-delay: 0.25s; }
-.hero__info.is-waiting .hero__line:nth-child(3) { transition-delay: 0.5s; }
+.hero__info.is-waiting .hero__line:nth-child(2) { transition-delay: 0.1s; }
+.hero__info.is-waiting .hero__line:nth-child(3) { transition-delay: 0.2s; }
 .hero__info.is-waiting.is-shown .hero__line { opacity: 1; translate: 0 0; filter: blur(0); }
 
 body.is-loading .hero__word-inner { opacity: 0; transform: translateY(10%) scale(1.08); }
@@ -962,7 +965,8 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
 
 .contact__cards {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* la prima colonna (email) non si stringe mai sotto la sua larghezza: niente "M" a capo su iPad */
+  grid-template-columns: minmax(max-content, 1fr) repeat(3, minmax(0, 1fr));
   gap: 0.4rem;
 }
 .contact-card {

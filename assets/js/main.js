@@ -452,6 +452,8 @@ function initScrollText() {
   }
 
   window.addEventListener("scroll", onScroll, { passive: true });
+  // dopo una rotazione o un ridimensionamento le posizioni cambiano: si ricalcola subito
+  window.addEventListener("resize", onScroll);
   update();
 }
 
@@ -693,19 +695,33 @@ function initVideoFacades() {
 
 function initHeroInfoReveal() {
   const info = document.querySelector(".hero__info");
-  if (!info || !isTouchOrSmall) return;
+  // Solo telefoni in verticale: su tablet (verticale o orizzontale) e desktop il testo è già lì
+  const phonePortrait = window.matchMedia("(max-width: 600px) and (orientation: portrait)");
+  if (!info || !phonePortrait.matches) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   info.classList.add("is-waiting");
 
+  function stop() {
+    window.removeEventListener("scroll", check);
+    phonePortrait.removeEventListener("change", onRotate);
+  }
   function check() {
     if (window.scrollY > 30) {
       info.classList.add("is-shown");
-      window.removeEventListener("scroll", check);
+      stop();
     }
+  }
+  // Se il telefono ruota in orizzontale prima dello scroll, il testo compare subito,
+  // senza animazione, e non torna più nascosto
+  function onRotate() {
+    if (phonePortrait.matches) return;
+    info.classList.remove("is-waiting");
+    stop();
   }
 
   window.addEventListener("scroll", check, { passive: true });
+  phonePortrait.addEventListener("change", onRotate);
   check();
 }
 
