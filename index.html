@@ -21,7 +21,7 @@
   <link rel="preload" as="image" href="assets/img/home/hero-figure.webp?v=2" type="image/webp">
   <link rel="preload" href="fonts/anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/courier-prime-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=129">
+  <link rel="stylesheet" href="assets/css/style.css?v=139">
 </head>
 <body id="top" class="home">
   <div class="preloader" id="preloader" aria-hidden="true">
@@ -84,10 +84,16 @@
 
     <section class="about" id="chi-sono">
       <div class="about__grid">
-        <figure class="about__photo reveal">
-          <img src="assets/img/home/about-side.jpg" alt="" loading="lazy">
-          <span class="about__todo">⟳ Foto da cambiare</span>
-        </figure>
+        <div class="personaggi reveal" id="personaggi">
+          <div class="personaggi__menu" role="group" aria-label="Scegli il personaggio">
+            <button type="button" class="personaggi__voce is-on" aria-pressed="true">Parola</button>
+            <button type="button" class="personaggi__voce" aria-pressed="false">Immagine</button>
+            <button type="button" class="personaggi__voce" aria-pressed="false">Movimento</button>
+          </div>
+          <div class="personaggi__omino is-on" style="--riga: 0" role="img" aria-label="Adriano in pixel art con una matita gigante e un taccuino"></div>
+          <div class="personaggi__omino" style="--riga: 1" role="img" aria-label="Adriano in pixel art con macchina fotografica e zaino"></div>
+          <div class="personaggi__omino" style="--riga: 2" role="img" aria-label="Adriano in pixel art sulla sedia da regista, con cinepresa e ologramma"></div>
+        </div>
 
         <div class="about__content">
           <h2 class="about__name reveal" data-cursor="text">Adriano Libranti</h2>
@@ -230,6 +236,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=72"></script>
+  <script src="assets/js/main.js?v=87"></script>
 </body>
 </html>

@@ -48,6 +48,14 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+@font-face {
+  font-family: "Press Start 2P";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../fonts/press-start-2p-400-latin.woff2") format("woff2");
+}
+
 :root {
   --color-bg: #0b0b0c;
   --color-bg-alt: #111113;
@@ -441,20 +449,10 @@ body.is-scrolled .site-header::before { opacity: 1; }
 }
 .hero__line { display: block; }
 
-/* Solo da telefono in verticale la presentazione entra dopo il primo scroll,
-   sopra la barra di Safari: una riga alla volta, veloce e morbida */
-.hero__info.is-waiting .hero__line {
-  opacity: 0;
-  translate: 0 0.9rem;
-  filter: blur(4px);
-  transition:
-    opacity 0.7s cubic-bezier(0.25, 0.1, 0.25, 1),
-    translate 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.7s cubic-bezier(0.25, 0.1, 0.25, 1);
-}
-.hero__info.is-waiting .hero__line:nth-child(2) { transition-delay: 0.1s; }
-.hero__info.is-waiting .hero__line:nth-child(3) { transition-delay: 0.2s; }
-.hero__info.is-waiting.is-shown .hero__line { opacity: 1; translate: 0 0; filter: blur(0); }
+/* Solo da telefono in verticale la presentazione si scrive lettera per lettera
+   dopo il primo scroll, come "Do forma a ciò che…" su desktop */
+.hero__info.is-waiting .hero__char { visibility: hidden; }
+.hero__info.is-waiting .hero__char.is-typed { visibility: visible; }
 
 body.is-loading .hero__word-inner { opacity: 0; transform: translateY(10%) scale(1.08); }
 body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
@@ -485,64 +483,120 @@ body.is-loading .hero__rest { opacity: 0; translate: 0 1.25rem; }
   visibility: visible;
 }
 
-/* Chi sono: foto a sinistra, scheda a destra */
+/* Chi sono: scheda a sinistra, personaggi a destra */
 .about {
   padding: clamp(2.5rem, 4vw, 4rem) var(--side-padding) clamp(2.5rem, 5vw, 4.5rem);
   scroll-margin-top: 5rem;
 }
 .about__grid {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 11fr) minmax(0, 16fr);
   align-items: start;
-  gap: clamp(2rem, 5vw, 5rem);
+  gap: clamp(1.5rem, 3.5vw, 3.5rem);
 }
 
-.about__photo {
+/* Scelta del personaggio: menu 8-bit e omino in pixel art che gira da solo.
+   personaggi.png ha 3 righe (parola, immagine, movimento) x 16 pose da 68x80 pixel.
+   --k = ingrandimento, sempre intero così i pixel restano netti; --x = centro dell'omino.
+   Li calcola initPersonaggi() in main.js */
+.personaggi {
+  --k: 6;
+  --x: 50%;
+  --giro: 3.8s;
   order: 2;
+  /* come la vecchia foto: resta ferma sotto l'intestazione mentre scorre il testo accanto.
+     L'altezza la fissa initPersonaggi() su quella dell'omino */
   position: sticky;
   top: 7.5rem;
-  margin: 0;
-  aspect-ratio: 4 / 3;
+  align-self: start;
+  height: 420px;
   overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--color-bg-alt);
 }
-.about__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 70% 50%;
-  filter: grayscale(1) contrast(1.1) brightness(1.15);
-  transition: filter 0.8s var(--ease), transform 1.4s var(--ease);
+/* Il menu è una finestrella 8-bit: bordo arancione a pixel con gli angoli a gradino
+   e barra del titolo con i tre quadratini, come le finestre dei vecchi pc */
+.personaggi__menu {
+  --px: 4px;
+  position: absolute;
+  top: var(--menu-y, 0px);
+  left: var(--menu-x, 0px);
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  padding: calc(var(--px) * 3) calc(var(--px) * 5) calc(var(--px) * 4) calc(var(--px) * 4);
+  border: var(--px) solid var(--color-accent);
+  background: var(--color-bg);
+  clip-path: polygon(
+    var(--px) 0, calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px),
+    100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%,
+    var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px)), 0 var(--px), var(--px) var(--px)
+  );
 }
-.about__photo::after {
+.personaggi__menu::before {
   content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--color-accent);
-  mix-blend-mode: multiply;
-  transition: opacity 0.8s var(--ease);
-  pointer-events: none;
+  justify-self: stretch;
+  height: calc(var(--px) * 6);
+  margin: calc(var(--px) * -3) calc(var(--px) * -5) calc(var(--px) * 3) calc(var(--px) * -4);
+  /* tre quadratini a destra, disegnati come sfondo */
+  background:
+    linear-gradient(var(--color-bg), var(--color-bg)) right calc(var(--px) * 3) center / calc(var(--px) * 2) calc(var(--px) * 2) no-repeat,
+    linear-gradient(var(--color-bg), var(--color-bg)) right calc(var(--px) * 7) center / calc(var(--px) * 2) calc(var(--px) * 2) no-repeat,
+    linear-gradient(var(--color-bg), var(--color-bg)) right calc(var(--px) * 11) center / calc(var(--px) * 2) calc(var(--px) * 2) no-repeat,
+    var(--color-accent);
 }
-.about__photo:hover img { transform: scale(1.04); }
-
-/* Segnaposto temporaneo: togliere quando si cambia la foto */
-.about__todo {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 2;
-  transform: translate(-50%, -50%);
-  padding: 0.7rem 1.2rem;
-  border: 1px dashed var(--color-text);
-  border-radius: 999px;
-  background: rgba(11, 11, 12, 0.75);
+.personaggi__voce {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  min-height: 44px;
+  padding: 0.55em 0.4em 0.55em 0;
+  border: 0;
+  background: none;
   color: var(--color-text);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
+  /* cresce insieme all'omino (--k), così menu e personaggio hanno le stesse proporzioni su ogni schermo */
+  font: 400 calc(var(--k) * 3.75px)/1.2 "Press Start 2P", var(--font-body);
   text-transform: uppercase;
-  white-space: nowrap;
-  pointer-events: none;
+  cursor: pointer;
+}
+.personaggi__voce::before {
+  content: "";
+  width: 0.75em;
+  height: 0.875em;
+  background: var(--color-accent);
+  visibility: hidden;
+  clip-path: polygon(0 0, 33% 0, 33% 14.3%, 66% 14.3%, 66% 28.6%, 100% 28.6%, 100% 71.4%, 66% 71.4%, 66% 85.7%, 33% 85.7%, 33% 100%, 0 100%);
+}
+.personaggi__voce.is-on { color: var(--color-accent); }
+.personaggi__voce.is-on::before {
+  visibility: visible;
+  animation: personaggi-freccia 1s steps(1) infinite;
+}
+.personaggi__voce:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.personaggi__omino {
+  position: absolute;
+  /* in alto, allineato al nome: sui portatili, dove l'omino è più basso della colonna, non resta un vuoto sopra */
+  top: 0;
+  left: var(--x);
+  display: none;
+  width: calc(68px * var(--k));
+  height: calc(80px * var(--k));
+  margin-left: calc(-34px * var(--k));
+  background: url("../img/home/personaggi.png?v=1") 0 calc(var(--riga) * -80px * var(--k)) / calc(1088px * var(--k)) auto no-repeat;
+  image-rendering: pixelated;
+  animation: personaggi-giro var(--giro) steps(16) infinite;
+}
+.personaggi__omino.is-on { display: block; }
+.personaggi.is-paused *, .personaggi.is-paused *::before { animation-play-state: paused; }
+@keyframes personaggi-giro { to { background-position-x: calc(-1088px * var(--k)); } }
+@keyframes personaggi-freccia { 50% { visibility: hidden; } }
+
+/* L'omino c'è solo su desktop e tablet in orizzontale: su telefoni, tablet in verticale
+   e schermi bassi (telefono in orizzontale) resta solo la scheda, a tutta larghezza */
+@media (max-width: 860px), (orientation: portrait), (max-height: 600px) {
+  .about__grid { grid-template-columns: 1fr; }
+  .personaggi { display: none; }
 }
 
 .about__name {
@@ -1128,15 +1182,16 @@ body.page-404 {
   line-height: 0.85;
   color: var(--color-text);
 }
+/* Sandalo in pixel art: niente rotazione (sfocherebbe i pixel), saltella a scatti come un vecchio videogioco */
 .notfound__sandal {
   width: auto;
   height: 0.95em;
-  transform-origin: 50% 8%;
-  animation: sandalSway 3.2s ease-in-out infinite;
+  image-rendering: pixelated;
+  animation: sandalSway 1.2s steps(1) infinite;
 }
 @keyframes sandalSway {
-  0%, 100% { transform: rotate(-16deg); }
-  50% { transform: rotate(-4deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5%); }
 }
 .notfound__title {
   margin: clamp(1.25rem, 4svh, 3rem) 0 0;
@@ -1593,7 +1648,6 @@ video.project-video {
   .scroll-text { display: none; }
 
   .about__grid { grid-template-columns: 1fr; }
-  .about__photo { order: 0; position: relative; top: auto; }
 
 
   .logo-item { padding: 0 1.75rem; }
@@ -1658,9 +1712,9 @@ video.project-video {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal, .preloader__panel, .preloader__center, .work-card, .work-card__img, .cursor__caret, .project-card,
-  .logos-carousel__track, .grain, .gallery-strip__img, .about__photo img,
+  .logos-carousel__track, .grain, .gallery-strip__img,
   .hero__word-inner, .hero__figure, .hero__rest, .project-strip__preview, .project-next__title,
-  .notfound__sandal {
+  .notfound__sandal, .personaggi__omino, .personaggi__voce::before {
     animation: none !important;
     transition: none !important;
   }

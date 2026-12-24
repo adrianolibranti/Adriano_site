@@ -762,29 +762,170 @@ function initHeroInfoReveal() {
   if (!info || !phonePortrait.matches) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+  // Ogni lettera diventa uno span: lo spazio resta occupato, così il testo non si sposta mentre si scrive
+  const subtitle = info.querySelector(".hero__subtitle");
+  if (subtitle) subtitle.setAttribute("aria-label", subtitle.textContent.replace(/\s+/g, " ").trim());
+  const chars = [];
+  info.querySelectorAll(".hero__line > span").forEach((line) => {
+    line.setAttribute("aria-hidden", "true");
+    const text = line.textContent;
+    line.textContent = "";
+    for (const ch of text) {
+      if (ch === " ") { line.appendChild(document.createTextNode(" ")); continue; }
+      const span = document.createElement("span");
+      span.className = "hero__char";
+      span.textContent = ch;
+      line.appendChild(span);
+      chars.push(span);
+    }
+  });
+
   info.classList.add("is-waiting");
 
+  const STEP = 16; // millisecondi per lettera: tutto il testo in circa 2 secondi
+  let timer = null;
+  let typed = 0;
+
+  function type() {
+    let last = performance.now();
+    timer = setInterval(() => {
+      const now = performance.now();
+      // se il telefono rallenta, recupera le lettere perse invece di andare a scatti più lenti
+      const n = Math.max(1, Math.round((now - last) / STEP));
+      last = now;
+      for (let i = 0; i < n && typed < chars.length; i++) chars[typed++].classList.add("is-typed");
+      if (typed >= chars.length) finish();
+    }, STEP);
+  }
+  function finish() {
+    clearInterval(timer);
+    info.classList.remove("is-waiting");
+  }
   function stop() {
     window.removeEventListener("scroll", check);
     phonePortrait.removeEventListener("change", onRotate);
   }
   function check() {
     if (window.scrollY > 30) {
-      info.classList.add("is-shown");
       stop();
+      phonePortrait.addEventListener("change", onRotate);
+      type();
     }
   }
-  // Se il telefono ruota in orizzontale prima dello scroll, il testo compare subito,
-  // senza animazione, e non torna più nascosto
+  // Se il telefono ruota in orizzontale, il testo compare subito tutto e non torna più nascosto
   function onRotate() {
     if (phonePortrait.matches) return;
-    info.classList.remove("is-waiting");
     stop();
+    finish();
   }
 
   window.addEventListener("scroll", check, { passive: true });
   phonePortrait.addEventListener("change", onRotate);
   check();
+}
+
+// Chi sono: il menu 8-bit cambia personaggio solo al clic (o Invio da tastiera)
+function initPersonaggi() {
+  const box = document.getElementById("personaggi");
+  if (!box) return;
+  const menu = box.querySelector(".personaggi__menu");
+  const voci = [...box.querySelectorAll(".personaggi__voce")];
+  const omini = [...box.querySelectorAll(".personaggi__omino")];
+
+  function scegli(n) {
+    voci.forEach((v, i) => {
+      v.classList.toggle("is-on", i === n);
+      v.setAttribute("aria-pressed", String(i === n));
+    });
+    omini.forEach((o, i) => o.classList.toggle("is-on", i === n));
+  }
+
+  voci.forEach((v, i) => {
+    v.addEventListener("click", () => scegli(i));
+    v.addEventListener("keydown", (e) => {
+      const passo = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (!passo) return;
+      e.preventDefault();
+      voci[(i + passo + voci.length) % voci.length].focus();
+    });
+  });
+
+  // L'omino (circa 56x80 pixel di disegno) sta accanto al menu o sotto: vince dove viene più grande.
+  // L'ingrandimento è sempre un numero intero, altrimenti i pixel si sfocano
+  // l'altezza a disposizione è quella del testo accanto, non quella del riquadro (che si adatta all'omino)
+  const testo = box.parentElement.querySelector(".about__content");
+  function misura() {
+    const w = box.clientWidth;
+    const h = Math.max(420, testo ? testo.offsetHeight : box.clientHeight);
+    // la scritta del menu è proporzionale a --k: larghezza del menu per un certo k, stimata da quella attuale
+    const kAttuale = parseFloat(getComputedStyle(box).getPropertyValue("--k")) || 6;
+    const menuBordo = 2 * 4 + 9 * 4; // bordo e margini interni in px, fissi
+    const menuW_k = (kk) => menuBordo + ((menu.offsetWidth - menuBordo) * kk) / kAttuale;
+    let menuW = menu.offsetWidth;
+    const accanto = Math.floor(Math.min(h / 80, (w - menuW) / 56));
+    const sotto = Math.floor(Math.min((h - menu.offsetHeight) / 80, w / 56));
+    // mai più alto di circa il 70% dello schermo sotto l'intestazione: si vede tutto anche su un portatile da 14"
+    const header = document.querySelector(".site-header");
+    const spazio = window.innerHeight - (header ? header.offsetHeight : 0);
+    const maxK = Math.floor((spazio * 0.7) / 80);
+    let k = Math.max(2, Math.min(maxK, Math.max(accanto, sotto)));
+    // accanto al menu ci vuole anche lo spazio di separazione: se non basta, l'omino si rimpicciolisce di un passo
+    if (accanto >= sotto) {
+      // prova il più grande che ci sta, con menu e spazio già alla grandezza giusta
+      k = Math.max(2, Math.min(maxK, Math.floor(h / 80)));
+      while (k > 3 && menuW_k(k) + 16 * k + 56 * k > w) k--;
+    }
+    menuW = menuW_k(k);
+    box.style.setProperty("--k", k);
+    box.style.height = `${80 * k}px`;
+    let x = accanto >= sotto ? (menuW + w) / 2 : w / 2;
+    // sugli schermi grandi scivola verso destra: da 1440px in su, fino al bordo della colonna a 1920px
+    const t = Math.min(1, Math.max(0, (window.innerWidth - 1440) / 480));
+    x += Math.max(0, w - 34 * k - x) * t;
+    box.style.setProperty("--x", `${Math.round(x)}px`);
+
+    // il menu sta subito a sinistra del punto più esterno dove girano le lettere (circa 56 pixel su 68), all'altezza della testa
+    if (accanto >= sotto) {
+      const GAP = 16 * k; // spazio in proporzione all'omino: 96px sul 14", 128px sui monitor grandi
+      const menuX = Math.max(0, x - 28 * k - GAP - menuW);
+      // se il menu ha toccato il bordo sinistro, è l'omino a spostarsi a destra (finché c'è posto)
+      const xMin = menuX + menuW + GAP + 28 * k;
+      if (x < xMin) {
+        x = Math.min(xMin, w - 28 * k);
+        box.style.setProperty("--x", `${Math.round(x)}px`);
+      }
+      const menuY = 0; // l'omino sta in alto, allineato al nome: il menu parte alla stessa altezza della testa
+      box.style.setProperty("--menu-x", `${Math.round(menuX)}px`);
+      box.style.setProperty("--menu-y", `${Math.round(menuY)}px`);
+    } else {
+      box.style.setProperty("--menu-x", "0px");
+      box.style.setProperty("--menu-y", "0px");
+    }
+  }
+  // il menu cresce con l'omino, e l'omino dipende dalla larghezza del menu: si ripete finché i due vanno d'accordo
+  function misuraTutto() {
+    for (let i = 0; i < 4; i++) {
+      const prima = box.style.getPropertyValue("--k");
+      misura();
+      if (box.style.getPropertyValue("--k") === prima) break;
+    }
+  }
+  misuraTutto();
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(misuraTutto);
+    ro.observe(box.parentElement);
+    if (testo) ro.observe(testo);
+  }
+  // anche se cambia solo l'altezza della finestra
+  window.addEventListener("resize", misuraTutto);
+  if (document.fonts) document.fonts.ready.then(misuraTutto);
+
+  // fuori schermo l'animazione si ferma
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      box.classList.toggle("is-paused", !entry.isIntersecting);
+    }).observe(box);
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -801,5 +942,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initLogosCarousel();
   initVideoFacades();
   initHeroInfoReveal();
+  initPersonaggi();
   initBackgroundPreload();
 });
